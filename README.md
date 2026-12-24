@@ -2,9 +2,9 @@
 
 My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, fd, ripgrep and zoxide. One command changes
-the colors of all of it, live.
+the colors and the font of all of it, live.
 
-![Four themes on the same windows](screenshot.jpg)
+![Six themes on the same windows](screenshot.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
@@ -22,13 +22,31 @@ Needs x86_64 and glibc, so not Alpine or NixOS.
 ## Themes
 
     theme              # pick one with a live preview
-    theme kanagawa     # switch
+    theme unit-01      # switch
     theme back         # previous theme
     theme list
 
-A theme is one file of colors in `themes/`. To add one, copy a file, change the
-colors, and run `theme NAME`. The files in `templates/` say where each color
-goes.
+| Theme | Mood | Font |
+| --- | --- | --- |
+| `cbrpnkd` | rusty industrial cyberpunk | SF Mono |
+| `unit-01` | Evangelion purple and acid green | Hurmit |
+| `blacklight` | fluorescent 70s velvet poster | Fantasque Sans |
+| `city-783` | red signs on wet concrete | Shure Tech Mono |
+| `retro-82` | teal and amber mainframe | IBM 3270 |
+| `lumon` | the cold office from Severance | Departure Mono |
+| `sakura-mochi` | hot pink and leaf green | Comic Shanns |
+| `deckard` | neon rain at midnight | Space Mono |
+| `akane` | Japanese red at dusk | Victor Mono, cursive italics |
+| `dune` | spice, sand and blue eyes | Monofur |
+| `phosphor` | old green screen, one amber lamp | BigBlue Terminal |
+| `kanagawa`, `oldworld`, `oxocarbon` | calmer | SF Mono |
+
+A theme is one file in `themes/`: its font, font size and colors. To add one,
+copy a file, change it, and run `theme NAME`. The files in `templates/` say where
+each color goes. New fonts go in `fonts.txt`, then run `./install.sh`.
+
+To keep one font for every theme on a computer, put `font_family` and
+`font_size` in `~/.config/kitty/local.conf`.
 
 ## 42
 
@@ -43,7 +61,7 @@ The configs in `~` are links into this folder, so edit them as usual, then
 commit and push. On another computer, run `git pull && ./install.sh`.
 
 - `config/`: the configs
-- `tools.txt`: tool versions and checksums
+- `tools.txt`, `fonts.txt`: what to download, with checksums
 - `~/.zshrc.local`, `~/.config/kitty/local.conf`: settings for one computer;
   never committed
 
@@ -53,12 +71,15 @@ If you move this folder, run `./install.sh` again.
 
     ./install.sh --undo
 
-This removes the links, tools and font, and puts the old configs back.
+This removes the links, tools and fonts, and puts the old configs back.
 
 ## Credits
 
 The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-night-tmux)
 (license in `config/tmux/status`). nvim colors are applied by
 [tokyonight.nvim](https://github.com/folke/tokyonight.nvim). Palettes:
-[C B R P N K D](https://github.com/OldJobobo/omarchy-c-b-r-p-n-k-d-theme),
-OldWorld, Kanso, Kanagawa, Tokyo Night and Nord.
+OldWorld, Kanagawa, Oxocarbon, [Akane](https://github.com/Grenish/omarchy-akane-theme),
+and C B R P N K D, Unit-01, Blacklight, City 783, Retro 82, Lumon, Sakura Mochi,
+Deckard and Dune, adapted from [OldJobobo's Omarchy themes](https://github.com/OldJobobo).
+Fonts come from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) and
+[Departure Mono](https://github.com/rektdeckard/departure-mono).

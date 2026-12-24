@@ -12,7 +12,6 @@ backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
 fonts=$HOME/.local/share/fonts/dots
-font_url=https://raw.githubusercontent.com/shaunsingh/SFMono-Nerd-Font-Ligaturized/dc5a3e6fcc2e16ad476b7be3c3c17c2273b260ea
 
 # where it goes (in ~) | what it points to
 links() {
@@ -162,19 +161,18 @@ install_tools() {
 }
 
 install_fonts() {
-    local sha name
+    local sha url file pid pids=()
     mkdir -p "$fonts"
-    say "Installing the font"
-    while read -r sha name; do
-        [[ -f $fonts/$name ]] && continue
-        download "$font_url/$name" "$sha" "$fonts/.part" || die "font download failed"
-        mv "$fonts/.part" "$fonts/$name"
-    done <<EOF
-30c393a05c951cc1802ffa4c1280742dec724ca0f1dfc31279ca1772b11ebb2b LigaSFMonoNerdFont-Regular.otf
-c99a4a30a0c45e1fc46c266f7b1542ab72634265ae98b48fd6f2619dc8e524b7 LigaSFMonoNerdFont-Bold.otf
-6fd9d03bc462d1257e5b31c041794d37d55fc61237d9828e6abe24bf6315e198 LigaSFMonoNerdFont-RegularItalic.otf
-3fc8fb01bd8c5d43c6db797bd92aa43c0023a1d1979b5339340711e0b242de41 LigaSFMonoNerdFont-BoldItalic.otf
-EOF
+    say "Installing the fonts"
+    while IFS='|' read -r sha url; do
+        file=$fonts/${url##*/}
+        [[ $sha == '#'* || -f $file ]] && continue
+        { download "$url" "$sha" "$file.part" && mv "$file.part" "$file"; } &
+        pids+=($!)
+    done < "$repo/fonts.txt"
+    for pid in ${pids[@]+"${pids[@]}"}; do
+        wait "$pid" || die "a font failed to download. Run ./install.sh again."
+    done
     if has fc-cache; then fc-cache "$fonts"; fi
 }
 
@@ -292,7 +290,10 @@ install_python_tools
 install_fonts
 install_tmux_plugins
 link_configs
-"$repo/bin/theme" "$(cat "$state/current/name" 2>/dev/null || echo cbrpnkd)"
+# Keep the current theme, unless it is no longer in themes/.
+theme=$(cat "$state/current/name" 2>/dev/null || true)
+[[ -f $repo/themes/$theme.theme ]] || theme=cbrpnkd
+"$repo/bin/theme" "$theme"
 
 install_shell_and_nvim_plugins
 

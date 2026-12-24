@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Switch the colors of the whole terminal. Every theme is one file in themes/.
+# Switch the colors and font of the whole terminal. Every theme is one file in
+# themes/.
 set -euo pipefail
 
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
@@ -27,7 +28,7 @@ apply() {
     fi
     while IFS='=' read -r key value; do
         [[ -z $key || $key == '#'* ]] && continue
-        if [[ ! $key =~ ^[a-z0-9_]+$ || ! $value =~ ^#[0-9a-fA-F]{6}$ ]]; then
+        if [[ ! $key =~ ^[a-z0-9_]+$ || ! $value =~ ^(#[0-9a-fA-F]{6}|[A-Za-z0-9. ]+)$ ]]; then
             echo "theme: bad line in $file: $key=$value" >&2
             return 1
         fi
@@ -53,8 +54,8 @@ apply() {
     reload
 }
 
-# starship, fzf and lazygit read their colors again by themselves, and nvim
-# watches the folder (config/nvim/lua/plugins/theme.lua).
+# starship and fzf read their colors again by themselves, and nvim watches the
+# folder (config/nvim/lua/plugins/theme.lua).
 reload() {
     pkill -USR1 -u "$UID" -x kitty || true
     pkill -USR2 -u "$UID" -x btop || true
@@ -65,6 +66,11 @@ reload() {
         ~/.config/tmux/status/tokyo-night.tmux || true
         tmux set -g status-right "$autosave$(tmux show -gv status-right)"
         tmux refresh-client -S 2>/dev/null || true
+        # lazygit reads its colors again when its pane loses and gets the focus.
+        local pane program
+        while read -r pane program; do
+            if [[ $program == lazygit ]]; then tmux send-keys -t "$pane" -l $'\e[O\e[I' || true; fi
+        done < <(tmux list-panes -a -F '#{pane_id} #{pane_current_command}')
     fi
 }
 
@@ -78,6 +84,7 @@ switch() {
 swatch() {
     local key value
     while IFS='=' read -r key value; do
+        if [[ $key == font ]]; then printf '%s\n\n' "$value"; fi
         [[ $value =~ ^#[0-9a-fA-F]{6}$ ]] || continue
         printf '\e[48;2;%d;%d;%dm      \e[0m %s\n' \
             "0x${value:1:2}" "0x${value:3:2}" "0x${value:5:2}" "$key"
@@ -85,11 +92,13 @@ swatch() {
 }
 
 pick() {
-    local before choice
+    local before choice row
     before=$(current)
+    row=$(list | grep -nxF "$before" | cut -d: -f1) || true
     if choice=$(list | fzf --height=60% --reverse --prompt='theme> ' \
         --header='enter: keep   esc: cancel' \
-        --preview="'$0' _swatch {}" --bind="focus:execute-silent('$0' _apply {})"); then
+        --preview="'$0' _swatch {}" \
+        --sync --bind="start:pos(${row:-1})" --bind="focus:execute-silent('$0' _apply {})"); then
         apply "$choice"
         if [[ -n $before && $before != "$choice" ]]; then echo "$before" > "$state/previous"; fi
     elif [[ -n $before ]]; then
