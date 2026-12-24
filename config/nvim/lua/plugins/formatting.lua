@@ -17,17 +17,21 @@ return {
 				yaml = { "prettier" },
 				lua = { "stylua" },
 				py = { "ruff" },
+				c = { "c_formatter_42" },
 			},
-			format_on_save = {
-				lsp_fallback = true,
-				async = false,
-				timeout_ms = 2500,
+			formatters = {
+				c_formatter_42 = { command = "c_formatter_42", stdin = true },
 			},
+			format_on_save = function(buf)
+				-- clangd must not reformat C files: that breaks the norm
+				local is_c = vim.bo[buf].filetype == "c"
+				return { lsp_format = is_c and "never" or "fallback", timeout_ms = 2500 }
+			end,
 		})
 
 		vim.keymap.set({ "n", "v" }, "<leader>mp", function()
 			conform.format({
-				lsp_fallback = true,
+				lsp_format = vim.bo.filetype == "c" and "never" or "fallback",
 				async = false,
 				timeout_ms = 1000,
 			})

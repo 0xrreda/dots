@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Sets up the whole terminal for the current user, on any x86_64 Linux distro.
 #   ./install.sh          install or update
+#   ./install.sh --small  same, without Node, web and Python language servers
+#   ./install.sh --full   go back from --small
 #   ./install.sh --undo   remove the links and put the old configs back
 set -euo pipefail
 
 repo=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 state=$HOME/.local/state/dots
+backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
 fonts=$HOME/.local/share/fonts/dots
@@ -43,7 +46,7 @@ has() { command -v "$1" >/dev/null 2>&1; }
 # The only things that must come from the distro.
 system_packages() {
     local cmd missing=() install
-    for cmd in git curl tar xz unzip zsh gcc; do
+    for cmd in git curl tar xz zsh unzip gcc make; do
         has "$cmd" || missing+=("$cmd")
     done
     [[ ${#missing[@]} -eq 0 ]] && return
@@ -55,7 +58,13 @@ system_packages() {
     elif has xbps-install; then install="xbps-install -y"
     else die "please install these first: ${missing[*]}"
     fi
-    has sudo || die "ask an administrator to run: $install ${missing[*]}"
+    if ! has sudo || { [[ ! " $(id -nG) " =~ \ (sudo|wheel|admin|root)\  ]] && ! sudo -n true 2>/dev/null; }; then
+        for cmd in git curl tar xz zsh; do
+            has "$cmd" || die "ask an administrator to run: $install ${missing[*]}"
+        done
+        say "Missing, but the setup still works: ${missing[*]}"
+        return
+    fi
     say "Installing with sudo: ${missing[*]}"
     if has apt-get; then sudo apt-get update -q; fi
     # shellcheck disable=SC2086
@@ -76,7 +85,8 @@ install_tool() {
         download "$url" "$sha" "$tmp/archive" || return 1
         mkdir "$tmp/files"
         case $url in
-            *.zip) unzip -q "$tmp/archive" -d "$tmp/files" ;;
+            *.zip) if has unzip; then unzip -q "$tmp/archive" -d "$tmp/files"
+                else python3 -m zipfile -e "$tmp/archive" "$tmp/files"; fi ;;
             *) tar -xf "$tmp/archive" -C "$tmp/files" --no-same-owner ;;
         esac || return 1
         # Many archives have a single top folder; skip it.
@@ -91,8 +101,39 @@ install_tool() {
     for program in $programs; do
         [[ -f $dest/$program ]] || { echo "$name: $program is missing" >&2; return 1; }
         chmod +x "$dest/$program"
-        ln -sfn "$dest/$program" "$bin/$(basename "$program")"
+        link_program "$dest/$program"
     done
+}
+
+# Put a program in ~/.local/bin. One that was already there goes to the backup.
+link_program() {
+    local link
+    link=$bin/$(basename "$1")
+    if [[ -e $link || -L $link ]] && [[ $(readlink "$link") != "$opt"/* ]]; then
+        mkdir -p "$backup/.local/bin"
+        mv "$link" "$backup/.local/bin/"
+    fi
+    ln -sfn "$1" "$link"
+}
+
+# The 42 and Python tools. uv brings its own Python, so the distro's is not used.
+install_python_tools() {
+    local package programs program
+    say "Installing the 42 and Python tools"
+    export UV_TOOL_DIR=$opt/python-tools UV_TOOL_BIN_DIR=$opt/python-bin
+    export UV_PYTHON_INSTALL_DIR=$opt/python UV_PYTHON_PREFERENCE=only-managed
+    while read -r package programs; do
+        if [[ $package == basedpyright* && -f $state/small ]]; then continue; fi
+        "$bin/uv" tool install -q --python 3.13 "$package" || die "could not install $package"
+        for program in $programs; do link_program "$UV_TOOL_BIN_DIR/$program"; done
+    done <<EOF
+norminette==3.3.60 norminette
+c-formatter-42==0.2.8 c_formatter_42
+flake8==7.5.0 flake8
+mypy==2.5.0 mypy
+ruff==0.17.8 ruff
+basedpyright==1.40.3 basedpyright basedpyright-langserver
+EOF
 }
 
 install_tools() {
@@ -102,6 +143,7 @@ install_tools() {
     rm -rf "$opt"/.tmp.*
     while IFS='|' read -r name version sha url programs; do
         [[ $name == '#'* ]] && continue
+        [[ $name == node && -f $state/small ]] && continue
         install_tool "$name" "$version" "$sha" "$url" "$programs" &
         pids+=($!)
     done < "$repo/tools.txt"
@@ -171,6 +213,10 @@ install_shell_and_nvim_plugins() {
     nvim --headless "+Lazy! restore" +qa >/dev/null 2>&1 ||
         echo "    nvim plugins will finish on first start"
 
+    say "Installing nvim language servers"
+    nvim --headless +MasonToolsInstallSync +qa! >/dev/null 2>&1 ||
+        echo "    language servers will finish on first start"
+
     say "Building nvim language parsers"
     # Wait until no new parser has appeared for 40 seconds.
     nvim --headless "+lua local seen, since = -1, vim.uv.now(); vim.wait(300000, function()
@@ -182,8 +228,7 @@ install_shell_and_nvim_plugins() {
 
 # Existing files are moved to a backup folder, never deleted.
 link_configs() {
-    local path target backup
-    backup=$state/backup/$(date +%Y%m%d-%H%M%S)
+    local path target
     say "Linking configs"
     while IFS='|' read -r path target; do
         if [[ -L $HOME/$path && $(readlink "$HOME/$path") == "$target" ]]; then continue; fi
@@ -217,6 +262,10 @@ undo() {
     for name in "$bin"/*; do
         if [[ -L $name && $(readlink "$name") == "$opt"/* ]]; then rm "$name"; fi
     done
+    for saved in "$state"/backup/*/.local/bin/*; do
+        name=$bin/$(basename "$saved")
+        if [[ -e $saved || -L $saved ]] && [[ ! -e $name ]]; then mv "$saved" "$name"; fi
+    done
     if grep -qs "$bin/kitty" ~/.local/share/applications/kitty.desktop; then
         rm ~/.local/share/applications/kitty.desktop
     fi
@@ -229,6 +278,8 @@ undo() {
 
 case ${1:-} in
     '') ;;
+    --small) mkdir -p "$state" && touch "$state/small" ;;
+    --full) rm -f "$state/small" ;;
     --undo) undo; exit ;;
     *) die "unknown option: $1" ;;
 esac
@@ -236,6 +287,7 @@ esac
 system_packages
 export PATH=$bin:$PATH
 install_tools
+install_python_tools
 install_fonts
 install_tmux_plugins
 link_configs

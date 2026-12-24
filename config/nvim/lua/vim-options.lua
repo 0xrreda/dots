@@ -10,6 +10,12 @@ vim.opt.signcolumn = "yes"
 vim.opt.swapfile = false
 
 -- vim.opt.clipboard = "unnamedplus"
+-- Without a clipboard program, let kitty do the copying
+local wayland = vim.env.WAYLAND_DISPLAY and vim.fn.executable("wl-copy") == 1
+local x11 = vim.env.DISPLAY and (vim.fn.executable("xclip") == 1 or vim.fn.executable("xsel") == 1)
+if not wayland and not x11 then
+	vim.g.clipboard = "osc52"
+end
 
 vim.cmd("set expandtab")
 vim.cmd("set tabstop=4")

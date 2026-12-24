@@ -25,15 +25,6 @@ return {
 		})
 
 		mason_lspconfig.setup({
-			ensure_installed = {
-				"lua_ls",
-				"html",
-				"cssls",
-				"emmet_ls",
-				"ts_ls",
-				"tailwindcss",
-				"clangd",
-			},
 			-- stylua is installed as a formatter (see conform), not as a language
 			-- server, so keep mason-lspconfig from auto-enabling it
 			automatic_enable = {
@@ -41,12 +32,23 @@ return {
 			},
 		})
 
-		mason_tool_installer.setup({
-			ensure_installed = {
-				"prettier", -- prettier formatter
-				"stylua", -- lua formatter
-				"eslint_d", -- js linter
-			},
-		})
+		local tools = { "lua-language-server" }
+		if vim.fn.executable("unzip") == 1 then
+			vim.list_extend(tools, { "clangd", "stylua" })
+		end
+		-- `./install.sh --small` leaves these out: they need Node and much space
+		if not vim.uv.fs_stat(vim.fn.expand("~/.local/state/dots/small")) then
+			vim.list_extend(tools, {
+				"html-lsp",
+				"css-lsp",
+				"emmet-ls",
+				"typescript-language-server",
+				"tailwindcss-language-server",
+				"vue-language-server",
+				"prettier",
+				"eslint_d",
+			})
+		end
+		mason_tool_installer.setup({ ensure_installed = tools })
 	end,
 }

@@ -9,11 +9,12 @@ the colors of all of it, live.
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
 
-Then open kitty.
+Then open kitty. Where storage is limited, like a 42 cluster, use
+`install.sh --small`: it skips Node and the web and Python language servers.
 
 Every tool is downloaded into `~/.local` at a fixed version and checked against
 its checksum, so it does not matter what the distro ships. `sudo` is only used
-if git, curl, tar, xz, unzip, zsh or gcc is missing. Old configs are moved to
+if git, curl, tar, xz, unzip, zsh, gcc or make is missing. Old configs are moved to
 `~/.local/state/dots/backup`.
 
 Needs x86_64 and glibc, so not Alpine or NixOS.
@@ -29,6 +30,13 @@ A theme is one file of colors in `themes/`. To add one, copy a file, change the
 colors, and run `theme NAME`. The files in `templates/` say where each color
 goes.
 
+## 42
+
+- `norminette`, `c_formatter_42`, `flake8` and `mypy` are installed.
+- In nvim, F1 adds the 42 header, and C files are formatted for the norm on save.
+- If your 42 login is not your Linux username, add `export LOGIN_42=login` to
+  `~/.zshrc.local`.
+
 ## Changing things
 
 The configs in `~` are links into this folder, so edit them as usual, then
@@ -36,7 +44,8 @@ commit and push. On another computer, run `git pull && ./install.sh`.
 
 - `config/`: the configs
 - `tools.txt`: tool versions and checksums
-- `~/.zshrc.local`: settings and secrets for one computer; never committed
+- `~/.zshrc.local`, `~/.config/kitty/local.conf`: settings for one computer;
+  never committed
 
 If you move this folder, run `./install.sh` again.
 

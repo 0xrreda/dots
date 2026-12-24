@@ -22,15 +22,19 @@ return {
 				end
 			end
 
+			-- "all" also works, but builds over 350 parsers on every new PC
+			local languages = {
+				"bash", "c", "cmake", "cpp", "css", "csv", "diff", "dockerfile", "git_config",
+				"gitcommit", "gitignore", "go", "haskell", "html", "java", "javascript", "json",
+				"kotlin", "lua", "make", "markdown", "markdown_inline", "php", "python",
+				"query", "regex", "rust", "scss", "sql", "toml", "tsx", "typescript", "vim",
+				"vimdoc", "vue", "yaml",
+			}
+			local compiler = vim.iter({ "cc", "gcc", "clang" }):any(function(cc)
+				return vim.fn.executable(cc) == 1
+			end)
 			require("tree-sitter-manager").setup({
-				-- "all" also works, but builds over 350 parsers on every new PC
-				ensure_installed = {
-					"bash", "c", "cmake", "cpp", "css", "csv", "diff", "dockerfile", "git_config",
-					"gitcommit", "gitignore", "go", "haskell", "html", "java", "javascript", "json",
-					"kotlin", "lua", "make", "markdown", "markdown_inline", "php", "python",
-					"query", "regex", "rust", "scss", "sql", "toml", "tsx", "typescript", "vim",
-					"vimdoc", "vue", "yaml",
-				},
+				ensure_installed = compiler and languages or {},
 			})
 
 			-- Enable highlighting for all filetypes natively

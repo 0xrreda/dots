@@ -131,6 +131,13 @@ return {
 			},
 		})
 
+		-- the Python servers are installed by install.sh, without mason
+		for _, server in ipairs({ "basedpyright", "ruff" }) do
+			if vim.fn.executable(server) == 1 then
+				vim.lsp.enable(server)
+			end
+		end
+
 		-- servers installed through mason are enabled automatically by
 		-- mason-lspconfig v2 (automatic_enable), picking up the configs above
 	end,
