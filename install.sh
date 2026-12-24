@@ -159,9 +159,12 @@ EOF
 install_shell_and_nvim_plugins() {
     local commit
     say "Installing zsh and nvim plugins"
-    # The first start downloads the plugins, the second one checks that it works.
-    zsh -ic exit </dev/null >/dev/null 2>&1 || zsh -ic exit </dev/null >/dev/null 2>&1 ||
-        echo "    zsh plugins will finish on first start"
+    # zinit stops halfway without a terminal, so start zsh in a hidden tmux.
+    rm -f "$state/zsh-ready"
+    tmux -L dots-setup -f /dev/null new-session -d "zsh -ic 'touch $state/zsh-ready'"
+    while tmux -L dots-setup has-session 2>/dev/null; do sleep 1; done
+    [[ -f $state/zsh-ready ]] || echo "    zsh plugins will finish on first start"
+    rm -f "$state/zsh-ready"
 
     commit=$(sed -n 's/.*"lazy.nvim".*"commit": "\([0-9a-f]*\)".*/\1/p' "$repo/config/nvim/lazy-lock.json")
     clone_at https://github.com/folke/lazy.nvim "$commit" "$HOME/.local/share/nvim/lazy/lazy.nvim"
