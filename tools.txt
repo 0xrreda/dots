@@ -1,0 +1,15 @@
+# name | version | sha256 | url | programs inside the archive
+nvim|0.13.0|c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0|https://github.com/neovim/neovim/releases/download/v0.13.0/nvim-linux-x86_64.tar.gz|bin/nvim
+kitty|0.51.1|d309be978f017dbdcccae175d281092fefe7c8bc64478fa620581604ab0b53c0|https://github.com/kovidgoyal/kitty/releases/download/v0.51.1/kitty-0.51.1-x86_64.txz|bin/kitty bin/kitten
+tmux|3.8a|246a351ab97115f5ed73b76e34cf483e7fdfbee36ba0b1d2ccac6b3210b59c20|https://github.com/tmux/tmux-builds/releases/download/v3.8a/tmux-3.8a-linux-x86_64.tar.gz|tmux
+starship|1.28.1|e37c84a07c3ed34da273934c2474380ddac1f1c67a6593051e8a938b04e3e168|https://github.com/starship/starship/releases/download/v1.28.1/starship-x86_64-unknown-linux-musl.tar.gz|starship
+fzf|0.76.0|7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5|https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz|fzf
+bat|0.27.0|350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c|https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz|bat
+fd|10.5.2|7e2d07fa2b8807642aaec67b7e2972a9fbe4db26fcb340a7372392db42b26694|https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-unknown-linux-musl.tar.gz|fd
+rg|16.0.0|54268ab4643c00a290a29b0086066d64b3f56236dd805ec64629a86f9bd29fd0|https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-unknown-linux-musl.tar.gz|rg
+eza|0.23.5|e06eebab74b73d6b7d51a796a353824b001bea82df077706382e100815d28904|https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz|eza
+zoxide|0.11.0|566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0|https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-unknown-linux-musl.tar.gz|zoxide
+lazygit|0.68.0|a6d8b2b1e193f5a51cd69d7f33009d38842e57740a38099deb0a2865cd7c58a4|https://github.com/jesseduffield/lazygit/releases/download/v0.68.0/lazygit_0.68.0_linux_x86_64.tar.gz|lazygit
+btop|1.4.8|af589cf82cc9ea9c29ce050b9239a13bef2d1492256d476156e1054a42ce89ad|https://github.com/aristocratos/btop/releases/download/v1.4.8/btop-x86_64-unknown-linux-musl.tar.gz|bin/btop
+yazi|26.9.1|9b9c39decccf8cb0ff53a7d637d38f8a79d93bbd0099f4ea9c619ef6bb392f5d|https://github.com/sxyazi/yazi/releases/download/v26.9.1/yazi-x86_64-unknown-linux-musl.zip|yazi ya
+tree-sitter|0.27.3|89ec9033f64b5880b46a15b3cc00c4683ac08f649315b79c88c43a3c65a374d2|https://github.com/tree-sitter/tree-sitter/releases/download/v0.27.3/tree-sitter-cli-linux-x64.zip|tree-sitter

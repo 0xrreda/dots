@@ -1,0 +1,30 @@
+gui:
+  theme:
+    activeBorderColor:
+      - "{{accent}}"
+      - bold
+    inactiveBorderColor:
+      - "{{comment}}"
+    searchingActiveBorderColor:
+      - "{{accent2}}"
+      - bold
+    optionsTextColor:
+      - "{{accent}}"
+    selectedLineBgColor:
+      - "{{surface}}"
+    inactiveViewSelectedLineBgColor:
+      - "{{surface_low}}"
+    cherryPickedCommitFgColor:
+      - "{{bg}}"
+    cherryPickedCommitBgColor:
+      - "{{accent}}"
+    markedBaseCommitFgColor:
+      - "{{bg}}"
+    markedBaseCommitBgColor:
+      - "{{accent2}}"
+    unstagedChangesColor:
+      - "{{red}}"
+    defaultFgColor:
+      - "{{fg}}"
+    authorColors:
+      "*": "{{purple}}"

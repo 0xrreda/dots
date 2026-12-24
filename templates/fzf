@@ -1,0 +1,3 @@
+--color=dark,fg:{{fg}},bg:-1,hl:{{accent}},fg+:{{cursor}},bg+:{{surface}},hl+:{{accent}},gutter:-1
+--color=border:{{comment}},label:{{accent2}},query:{{fg}},prompt:{{accent}},pointer:{{red}}
+--color=marker:{{accent2}},spinner:{{accent2}},info:{{fg_dim}},header:{{cyan}}

@@ -1,0 +1,46 @@
+[mgr]
+cwd             = { fg = "{{cyan}}" }
+find_keyword    = { fg = "{{accent2}}", bold = true, italic = true, underline = true }
+find_position   = { fg = "{{purple}}", bold = true, italic = true }
+symlink_target  = { fg = "{{cyan}}", italic = true }
+marker_copied   = { fg = "{{green}}", bg = "{{green}}" }
+marker_cut      = { fg = "{{red}}", bg = "{{red}}" }
+marker_marked   = { fg = "{{cyan}}", bg = "{{cyan}}" }
+marker_selected = { fg = "{{accent2}}", bg = "{{accent2}}" }
+count_copied    = { fg = "{{bg}}", bg = "{{green}}" }
+count_cut       = { fg = "{{bg}}", bg = "{{red}}" }
+count_selected  = { fg = "{{bg}}", bg = "{{accent2}}" }
+border_symbol   = "│"
+border_style    = { fg = "{{gutter}}" }
+
+[indicator]
+current = { fg = "{{bg}}", bg = "{{purple}}", bold = true }
+preview = { bg = "{{surface}}" }
+
+[mode]
+normal_main = { fg = "{{bg}}", bg = "{{accent}}", bold = true }
+normal_alt  = { fg = "{{accent}}", bg = "{{surface}}" }
+select_main = { fg = "{{bg}}", bg = "{{green}}", bold = true }
+select_alt  = { fg = "{{green}}", bg = "{{surface}}" }
+unset_main  = { fg = "{{bg}}", bg = "{{red}}", bold = true }
+unset_alt   = { fg = "{{red}}", bg = "{{surface}}" }
+
+[status]
+overall        = { fg = "{{fg}}", bg = "{{surface_low}}" }
+perm_type      = { fg = "{{accent}}" }
+perm_read      = { fg = "{{accent2}}" }
+perm_write     = { fg = "{{red}}" }
+perm_exec      = { fg = "{{green}}" }
+perm_sep       = { fg = "{{comment}}" }
+progress_label  = { fg = "{{fg}}", bold = true }
+progress_normal = { fg = "{{accent}}", bg = "{{surface}}" }
+progress_error  = { fg = "{{red}}", bg = "{{surface}}" }
+
+[git]
+unstaged  = { fg = "{{accent2}}" }
+staged    = { fg = "{{green}}" }
+added     = { fg = "{{green}}" }
+untracked = { fg = "{{purple}}" }
+deleted   = { fg = "{{red}}", bold = true }
+updated   = { fg = "{{accent}}" }
+ignored   = { fg = "{{comment}}" }
