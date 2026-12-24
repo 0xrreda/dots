@@ -122,6 +122,7 @@ install_python_tools() {
     say "Installing the 42 and Python tools"
     export UV_TOOL_DIR=$opt/python-tools UV_TOOL_BIN_DIR=$opt/python-bin
     export UV_PYTHON_INSTALL_DIR=$opt/python UV_PYTHON_PREFERENCE=only-managed
+    export UV_PYTHON_DOWNLOADS=automatic # Fedora turns this off in /etc/uv/uv.toml
     while read -r package programs; do
         if [[ $package == basedpyright* && -f $state/small ]]; then continue; fi
         "$bin/uv" tool install -q --python 3.13 "$package" || die "could not install $package"
