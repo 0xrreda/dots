@@ -33,6 +33,7 @@ setopt hist_ignore_space hist_ignore_all_dups hist_save_no_dups hist_find_no_dup
 # ─── Completions (before compinit) ────────────────────────────
 zinit ice depth=1; zinit light zsh-users/zsh-completions
 zinit snippet OMZP::git
+git_current_branch() { git branch --show-current; }       # for gpsup, ggpush, groh...
 zinit snippet OMZP::command-not-found
 
 # ─── Compinit ─────────────────────────────────────────────────
