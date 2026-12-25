@@ -202,6 +202,7 @@ menu() {
         --preview="'$self' _preview {}" \
         --bind="tab:transform('$self' _tab),load:first" \
         --bind="focus:execute-silent('$self' _use {})" >/dev/null; then
+        rm -r "$state/wallpaper.saved"
         remember "$before"
     else
         rm -r "$state/wallpaper"

@@ -19,7 +19,6 @@ links() {
     cat <<EOF
 .zshrc|$repo/config/zsh/.zshrc
 .config/kitty/kitty.conf|$repo/config/kitty/kitty.conf
-.config/kitty/session.conf|$repo/config/kitty/session.conf
 .config/kitty/theme.conf|$state/current/kitty.conf
 .config/tmux/tmux.conf|$repo/config/tmux/tmux.conf
 .config/tmux/status|$repo/config/tmux/status
@@ -185,14 +184,11 @@ install_fonts() {
     if has fc-cache; then fc-cache "$fonts"; fi
 }
 
-# Remove the links to programs that are gone, and put back what they replaced.
+# Remove the links to programs that are gone.
 clean_bin() {
     local path
     for path in "$bin"/*; do
         if [[ ! -e $path && $(readlink "$path") == "$opt"/* ]]; then rm "$path"; fi
-    done
-    for path in "$state"/backup/*/.local/bin/*; do
-        restore ".local/bin/${path##*/}"
     done
 }
 
@@ -300,6 +296,9 @@ undo() {
     restore "$desktop"
     rm -rf "$opt" "$fonts"
     clean_bin
+    for saved in "$state"/backup/*/.local/bin/*; do
+        restore ".local/bin/${saved##*/}"
+    done
     # The first line is for light mode, the second for dark mode.
     if [[ -s $state/wallpaper.before ]]; then
         {
