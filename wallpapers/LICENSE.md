@@ -1,7 +1,6 @@
-# Wallpapers by OldJobobo
+# Wallpapers under the MIT license
 
-These come from [OldJobobo's Omarchy themes](https://github.com/OldJobobo), under
-the license below:
+From [OldJobobo's Omarchy themes](https://github.com/OldJobobo):
 
 - `cbrpnkd`: all of them except `night-city`, from
   [C B R P N K D](https://github.com/OldJobobo/omarchy-c-b-r-p-n-k-d-theme)
@@ -13,11 +12,18 @@ the license below:
   `seven-candles`, `frayed-bond` and `daylight-beyond`, from
   [The Last Inch](https://github.com/OldJobobo/omarchy-the-last-inch-theme)
 
+From Devis99:
+
+- `kintsugi`: all of them, from
+  [Kintsugi](https://github.com/Devis99/omarchy-kintsugi-theme), where the author
+  made them with Codex image generation
+
 The [README](../README.md#credits) credits the paintings and photos.
 
 MIT License
 
 Copyright (c) 2026 OldJobobo
+Copyright (c) 2026 Devis99
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

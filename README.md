@@ -35,6 +35,7 @@ when the theme changes, and each theme remembers its last wallpaper.
 | --- | --- | --- |
 | `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
 | `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
+| `kintsugi` | indigo ink, mended with gold and blue | Japanese prints of broken bowls |
 | `navigator` | parchment, brass and sea | old maps of the world |
 | `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
 
@@ -81,10 +82,11 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
 (license in `config/tmux/status`). nvim colors are applied by
 [tokyonight.nvim](https://github.com/folke/tokyonight.nvim).
 
-- Palettes: OldWorld by dgox16, and C B R P N K D, Dune and The Navigator, adapted
-  from [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator
-  is based on Lost Century by [surrealember](https://lospec.com/surrealember).
-- Sixteen wallpapers come from OldJobobo too:
+- Palettes: OldWorld by dgox16, [Kintsugi](https://github.com/Devis99/omarchy-kintsugi-theme)
+  by Devis99, and C B R P N K D, Dune and The Navigator, adapted from
+  [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator is
+  based on Lost Century by [surrealember](https://lospec.com/surrealember).
+- Twenty wallpapers come from OldJobobo and Devis99 too:
   [which ones, and their license](wallpapers/LICENSE.md) (MIT).
 - The `navigator` wallpapers belong to
   [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which
