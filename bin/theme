@@ -172,7 +172,8 @@ show_wallpaper() {
 look() { printf '%s|%s|%s\n' "$(now theme)" "$(now font)" "$(now wallpaper)"; }
 
 remember() {
-    if [[ $1 != "$(look)" ]]; then echo "$1" > "$state/previous"; fi
+    # A new install has no theme to come back to.
+    if [[ $1 != '|'* && $1 != "$(look)" ]]; then echo "$1" > "$state/previous"; fi
 }
 
 restore() {
@@ -247,6 +248,8 @@ case ${1:-} in
 esac
 
 before=$(look)
+# Also when a wrong name stops the command halfway.
+trap 'remember "$before"' EXIT
 while [[ $# -gt 0 ]]; do
     case $1 in
         -t | --theme) kind=theme ;;
@@ -271,4 +274,3 @@ while [[ $# -gt 0 ]]; do
     use "$kind" "$name"
     echo "$kind: $name"
 done
-remember "$before"
