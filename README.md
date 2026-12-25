@@ -28,7 +28,7 @@ Alpine or NixOS.
     theme -b              # back to how it was before
     theme -l              # list everything
 
-Flags can be combined: `theme -t dune -f monofur -w spice-flows`. The font stays
+Flags can be combined: `theme -t dune -f monofur -w`. The font stays
 when the theme changes, and each theme remembers its last wallpaper.
 
 | Theme | Mood | Wallpapers |

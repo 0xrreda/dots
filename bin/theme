@@ -21,7 +21,7 @@ theme -b           go back to how it was before the last change
 theme -l           list everything
 theme -h           show this help
 
-Flags can be combined: theme -t dune -f monofur -w spice-flows
+Flags can be combined: theme -t dune -f monofur -w
 EOF
 }
 
