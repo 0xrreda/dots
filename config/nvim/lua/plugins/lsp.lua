@@ -37,21 +37,25 @@ return {
                 opts.desc = "Show line diagnostics"
                 keymap.set("n", "<leader>d", vim.diagnostic.open_float, opts)
 
+                local function show()
+                    vim.diagnostic.open_float({ scope = "cursor", focus = false })
+                end
+
                 opts.desc = "Go to previous diagnostic"
                 keymap.set("n", "[d", function()
-                    vim.diagnostic.jump({ count = -1, float = true })
+                    vim.diagnostic.jump({ count = -1, on_jump = show })
                 end, opts)
 
                 opts.desc = "Go to next diagnostic"
                 keymap.set("n", "]d", function()
-                    vim.diagnostic.jump({ count = 1, float = true })
+                    vim.diagnostic.jump({ count = 1, on_jump = show })
                 end, opts)
 
                 opts.desc = "Show documentation for what is under cursor"
                 keymap.set("n", "K", vim.lsp.buf.hover, opts)
 
                 opts.desc = "Restart LSP"
-                keymap.set("n", "<leader>rs", ":LspRestart<CR>", opts)
+                keymap.set("n", "<leader>rs", "<cmd>lsp restart<CR>", opts)
             end,
         })
 
