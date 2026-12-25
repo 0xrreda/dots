@@ -195,6 +195,10 @@ list() {
 menu() {
     local before
     before=$(look)
+    # The menu can change the wallpaper of every theme, and Esc puts them all back.
+    mkdir -p "$state/wallpaper"
+    rm -rf "$state/wallpaper.saved"
+    cp -R "$state/wallpaper" "$state/wallpaper.saved"
     if from_now theme | fzf --no-height --reverse --sync --prompt='theme> ' \
         --header='tab: themes / fonts / wallpapers   enter: keep   esc: cancel' \
         --preview="'$self' _preview {}" \
@@ -202,6 +206,8 @@ menu() {
         --bind="focus:execute-silent('$self' _use {})" >/dev/null; then
         remember "$before"
     else
+        rm -r "$state/wallpaper"
+        mv "$state/wallpaper.saved" "$state/wallpaper"
         restore "$before"
     fi
 }
