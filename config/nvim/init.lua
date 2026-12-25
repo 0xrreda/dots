@@ -1,3 +1,7 @@
+-- Languages are installed here. nvim only searches folders that exist when it
+-- starts, so without this the first file on a new computer has no colors.
+vim.fn.mkdir(vim.fn.stdpath("data") .. "/site", "p")
+
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
     local lazyrepo = "https://github.com/folke/lazy.nvim.git"
