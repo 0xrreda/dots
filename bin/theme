@@ -37,13 +37,11 @@ names() {
 
 # The wallpapers of the current theme: NAME<tab>FILE, without the 01- in front.
 wallpapers() {
-    local theme file name
-    theme=$(now theme)
-    for file in "$repo/wallpapers/$theme"/*; do
-        [[ $file =~ \.(jpg|jpeg|png|webp)$ && -f $file ]] || continue
-        name=${file##*/}
-        printf '%s\t%s\t%s\n' "$name" "$(sed -E 's/\.[a-z]+$//; s/^[0-9]+-//' <<< "$name")" "$file"
-    done | sort | cut -f2-
+    local file
+    for file in "$repo/wallpapers/$(now theme)"/*; do
+        [[ -f $file && ${file##*/} =~ ^([0-9]+-)?(.+)\.(jpg|jpeg|png|webp)$ ]] || continue
+        printf '%s\t%s\n' "${BASH_REMATCH[2]}" "$file"
+    done
 }
 
 now() {
