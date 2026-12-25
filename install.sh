@@ -9,6 +9,7 @@ state=$HOME/.local/state/dots
 backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
+desktop=.local/share/applications/kitty.desktop
 fonts=$HOME/.local/share/fonts/dots
 nvim_data=$HOME/.local/share/nvim
 nvim_lock=$repo/config/nvim/lazy-lock.json
@@ -156,12 +157,13 @@ install_tools() {
     done
 
     # Show kitty in the desktop's app menu.
-    local kitty apps=$HOME/.local/share/applications
+    local kitty
     kitty=$(dirname "$(dirname "$(readlink -f "$bin/kitty")")")
-    mkdir -p "$apps"
+    grep -qs "$opt/" "$HOME/$desktop" || save "$desktop"
+    mkdir -p "$(dirname "$HOME/$desktop")"
     sed -e "s|^Icon=.*|Icon=$kitty/share/icons/hicolor/256x256/apps/kitty.png|" \
         -e "s|^\(Try\)\?Exec=kitty|\1Exec=$bin/kitty|" \
-        "$kitty/share/applications/kitty.desktop" > "$apps/kitty.desktop"
+        "$kitty/share/applications/kitty.desktop" > "$HOME/$desktop"
 }
 
 install_fonts() {
@@ -287,9 +289,8 @@ undo() {
     for saved in "$state"/backup/*/.local/bin/*; do
         restore ".local/bin/${saved##*/}"
     done
-    if grep -qs "$bin/kitty" ~/.local/share/applications/kitty.desktop; then
-        rm ~/.local/share/applications/kitty.desktop
-    fi
+    if grep -qs "$opt/" "$HOME/$desktop"; then rm "$HOME/$desktop"; fi
+    restore "$desktop"
     # The first line is for light mode, the second for dark mode.
     if [[ -s $state/wallpaper.before ]]; then
         {
