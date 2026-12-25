@@ -4,7 +4,7 @@ My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, ripgrep and zoxide. One command changes
 the colors, the font and the wallpaper, live.
 
-![The three themes with their wallpapers, and the menu](screenshot.jpg)
+![The three themes, each with two of its wallpapers](screenshot.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
@@ -35,7 +35,7 @@ when the theme changes, and each theme remembers its last wallpaper.
 | --- | --- | --- |
 | `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
 | `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
-| `oldworld` | calm, dusty colors | old landscape paintings |
+| `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
 
 Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 
@@ -79,9 +79,9 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
 [tokyonight.nvim](https://github.com/folke/tokyonight.nvim).
 
 - Palettes: OldWorld by dgox16, and C B R P N K D and Dune, adapted from
-  [OldJobobo's Omarchy themes](https://github.com/OldJobobo). Eight of the
-  `cbrpnkd` wallpapers come from there too (MIT), and so do four AI-made ones in
-  `dune`: `sun-stair`, `second-of-night`, `interval` and `face-of-brass`.
+  [OldJobobo's Omarchy themes](https://github.com/OldJobobo). Sixteen wallpapers
+  come from there too: [which ones, and their license](wallpapers/LICENSE.md)
+  (MIT).
 - The first four `oldworld` wallpapers are paintings from the
   [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0),
   cropped and tinted: Heade, Church, Inness and Ruisdael, in the order of the

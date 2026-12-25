@@ -1,0 +1,38 @@
+# Wallpapers by OldJobobo
+
+These come from [OldJobobo's Omarchy themes](https://github.com/OldJobobo), under
+the license below:
+
+- `cbrpnkd`: all of them except `night-city`, from
+  [C B R P N K D](https://github.com/OldJobobo/omarchy-c-b-r-p-n-k-d-theme)
+- `dune`: `sun-stair`, `second-of-night`, `interval` and `face-of-brass`, from
+  [Occultation](https://github.com/OldJobobo/omarchy-occultation-theme), where
+  the author made them with OpenAI ImageGen
+- `oldworld`: `far-bank`, from
+  [Moonfang](https://github.com/OldJobobo/omarchy-moonfang-theme), and
+  `seven-candles`, `frayed-bond` and `daylight-beyond`, from
+  [The Last Inch](https://github.com/OldJobobo/omarchy-the-last-inch-theme)
+
+The [README](../README.md#credits) credits the paintings and photos.
+
+MIT License
+
+Copyright (c) 2026 OldJobobo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
