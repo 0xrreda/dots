@@ -69,7 +69,8 @@ If you move this folder, run `./install.sh` again.
 
     ./install.sh --undo
 
-This removes the links, tools and fonts, and puts the old configs and wallpaper back.
+This removes the links, tools and fonts, and puts the old configs back. The old
+wallpaper comes back too, but only on GNOME.
 
 ## Credits
 
