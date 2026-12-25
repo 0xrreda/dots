@@ -1,0 +1,6 @@
+# Wallpapers without a license. They cannot be in this public repo, so install.sh
+# downloads them from their author, and .gitignore keeps them out of git.
+# file|sha256|url
+navigator/01-celestial-globe.jpg|2bd7188ca2e4e34eeb2b42f0f723ed9f3dfa6979f78d9ec43575b9d568b58323|https://raw.githubusercontent.com/OldJobobo/omarchy-the-navigator-theme/b8dc6c2aede2835abec6a008cf7b8b93e9c2ed4f/backgrounds/01-celestial-globe.jpg
+navigator/02-great-circle.jpg|12426c8bc31394fd4d541a7b9f6f56c9bcb3e1bf47c39b2716a4c89e5578a7c7|https://raw.githubusercontent.com/OldJobobo/omarchy-the-navigator-theme/b8dc6c2aede2835abec6a008cf7b8b93e9c2ed4f/backgrounds/02-great-circle.jpg
+navigator/03-cyrillic-time.jpg|be497aef81ad70113288a48b7801ea7cc8552e9cf3ae4cf873d6c0006b79ca45|https://raw.githubusercontent.com/OldJobobo/omarchy-the-navigator-theme/b8dc6c2aede2835abec6a008cf7b8b93e9c2ed4f/backgrounds/03-cyrillic-time.jpg

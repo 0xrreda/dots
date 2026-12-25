@@ -168,20 +168,40 @@ install_tools() {
         "$kitty/share/applications/kitty.desktop" > "$HOME/$desktop"
 }
 
-install_fonts() {
-    local sha url file pid pids=()
-    mkdir -p "$fonts"
-    say "Installing the fonts"
-    while IFS='|' read -r _ _ _ sha url; do
-        file=$fonts/${url##*/}
-        if [[ $url != https* ]] || check "$sha" "$file"; then continue; fi
+# Download the files that are missing, all at the same time.
+# Reads lines of SHA256|URL|FILE.
+download_missing() {
+    local sha url file pid pids=() failed=0
+    while IFS='|' read -r sha url file; do
+        if check "$sha" "$file"; then continue; fi
+        mkdir -p "$(dirname "$file")"
         { download "$url" "$sha" "$file.part" && mv "$file.part" "$file"; } &
         pids+=($!)
-    done < "$repo/fonts.txt"
-    for pid in ${pids[@]+"${pids[@]}"}; do
-        wait "$pid" || die "a font failed to download. Run ./install.sh again."
     done
+    for pid in ${pids[@]+"${pids[@]}"}; do
+        wait "$pid" || failed=1
+    done
+    return "$failed"
+}
+
+install_fonts() {
+    local sha url
+    say "Installing the fonts"
+    while IFS='|' read -r _ _ _ sha url; do
+        if [[ $url == https* ]]; then echo "$sha|$url|$fonts/${url##*/}"; fi
+    done < "$repo/fonts.txt" | download_missing ||
+        die "a font failed to download. Run ./install.sh again."
     if has fc-cache; then fc-cache "$fonts"; fi
+}
+
+# The setup works without them, so a failed download does not stop it.
+install_wallpapers() {
+    local file sha url
+    say "Downloading wallpapers"
+    while IFS='|' read -r file sha url; do
+        if [[ $url == https* ]]; then echo "$sha|$url|$repo/wallpapers/$file"; fi
+    done < "$repo/wallpapers.txt" | download_missing ||
+        echo "    some are missing. Run ./install.sh again to get them."
 }
 
 # Remove the links to programs that are gone.
@@ -325,6 +345,7 @@ system_packages
 export PATH=$bin:$PATH
 install_tools
 install_fonts
+install_wallpapers
 install_tmux_plugins
 link_configs
 clean_up

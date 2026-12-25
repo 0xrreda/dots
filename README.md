@@ -35,11 +35,14 @@ when the theme changes, and each theme remembers its last wallpaper.
 | --- | --- | --- |
 | `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
 | `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
+| `navigator` | parchment, brass and sea | old maps of the world |
 | `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
 
 Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 
-- **Wallpapers** are in `wallpapers/THEME/`. Add or delete pictures there.
+- **Wallpapers** are in `wallpapers/THEME/`. Add or delete pictures there. The
+  ones of `navigator` are downloaded by `install.sh`: to drop one for good, also
+  delete its line in `wallpapers.txt`.
 - **New theme**: copy a file in `themes/` and change its colors. The files in
   `templates/` say where each color goes.
 - **New font**: add it to `fonts.txt`, then run `./install.sh`.
@@ -59,7 +62,7 @@ The configs in `~` are links into this folder, so edit them as usual, then
 commit and push. On another computer, run `git pull && ./install.sh`.
 
 - `config/`: the configs
-- `tools.txt`, `fonts.txt`: what to download, with checksums
+- `tools.txt`, `fonts.txt`, `wallpapers.txt`: what to download, with checksums
 - `~/.zshrc.local`, `~/.config/kitty/local.conf`: settings for one computer;
   never committed
 
@@ -78,10 +81,15 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
 (license in `config/tmux/status`). nvim colors are applied by
 [tokyonight.nvim](https://github.com/folke/tokyonight.nvim).
 
-- Palettes: OldWorld by dgox16, and C B R P N K D and Dune, adapted from
-  [OldJobobo's Omarchy themes](https://github.com/OldJobobo). Sixteen wallpapers
-  come from there too: [which ones, and their license](wallpapers/LICENSE.md)
-  (MIT).
+- Palettes: OldWorld by dgox16, and C B R P N K D, Dune and The Navigator, adapted
+  from [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator
+  is based on Lost Century by [surrealember](https://lospec.com/surrealember).
+- Sixteen wallpapers come from OldJobobo too:
+  [which ones, and their license](wallpapers/LICENSE.md) (MIT).
+- The `navigator` wallpapers belong to
+  [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which
+  has no license. So they are not in this repo: `install.sh` downloads them from
+  there.
 - The first four `oldworld` wallpapers are paintings from the
   [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0),
   cropped and tinted: Heade, Church, Inness and Ruisdael, in the order of the

@@ -1,0 +1,30 @@
+# The Navigator, by OldJobobo: parchment, brass and sea. The text is one step
+# lighter than the original, to stay readable in a see-through kitty.
+black=#232220
+bg=#232220
+bg_dark=#1d1c1a
+bg_darker=#141312
+surface=#3b3936
+surface_low=#2e2c2a
+gutter=#4a4845
+comment=#7a756f
+fg=#cac5be
+fg_dim=#a9a49f
+cream=#e0c99e
+cursor=#e6e1d9
+accent=#d1b187
+accent_dim=#b08c52
+accent2=#6aa09b
+red=#c87252
+red_dim=#cb704f
+orange=#c27c52
+brown=#a28453
+yellow=#d8c85a
+green=#909048
+green_dim=#8a8d4c
+cyan=#8aacaa
+cyan_dim=#61928b
+purple=#b08c52
+purple_dim=#a28453
+search=#2f4a47
+diff=#3d4024
