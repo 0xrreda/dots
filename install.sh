@@ -4,7 +4,7 @@
 #   ./install.sh --undo   remove the links and put the old configs back
 set -euo pipefail
 
-repo=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+repo=$(dirname "$(readlink -f "$0")")
 state=$HOME/.local/state/dots
 backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
@@ -40,6 +40,42 @@ EOF
 say() { printf '\e[1;32m==>\e[0m %s\n' "$*"; }
 die() { printf '\e[1;31merror:\e[0m %s\n' "$*" >&2; exit 1; }
 has() { command -v "$1" >/dev/null 2>&1; }
+exists() { [[ -e $1 || -L $1 ]]; }
+
+# Is ~/PATH a link made by dots? After this folder was moved it points to
+# nothing, but still ends the same.
+is_ours() {
+    local old
+    old=$(readlink "$HOME/$1") || return
+    [[ $old == "$2" || $old == "$opt"/* ]] ||
+        [[ ! -e $HOME/$1 && $old == *"${2#"$repo"}" ]]
+}
+
+# put_link PATH TARGET: a file that is already at ~/PATH goes to the backup.
+put_link() {
+    is_ours "$1" "$2" || save "$1"
+    mkdir -p "$(dirname "$HOME/$1")"
+    ln -sfn "$2" "$HOME/$1"
+}
+
+save() {
+    exists "$HOME/$1" || return 0
+    mkdir -p "$(dirname "$backup/$1")"
+    mv "$HOME/$1" "$backup/$1"
+    echo "    saved your old ~/$1"
+}
+
+# Put ~/PATH back from the newest backup that has it.
+restore() {
+    local folder saved=
+    for folder in "$state"/backup/*; do
+        if exists "$folder/$1"; then saved=$folder/$1; fi
+    done
+    if [[ -z $saved ]] || exists "$HOME/$1"; then return; fi
+    mkdir -p "$(dirname "$HOME/$1")"
+    mv "$saved" "$HOME/$1"
+    echo "    restored ~/$1"
+}
 
 # The only things that must come from the distro.
 system_packages() {
@@ -101,25 +137,14 @@ install_tool() {
     for program in $programs; do
         [[ -f $dest/$program ]] || { echo "$name: $program is missing" >&2; return 1; }
         chmod +x "$dest/$program"
-        link_program "$dest/$program"
+        put_link ".local/bin/${program##*/}" "$dest/$program"
     done
-}
-
-# Put a program in ~/.local/bin. One that was already there goes to the backup.
-link_program() {
-    local link
-    link=$bin/$(basename "$1")
-    if [[ -e $link || -L $link ]] && [[ $(readlink "$link") != "$opt"/* ]]; then
-        mkdir -p "$backup/.local/bin"
-        mv "$link" "$backup/.local/bin/"
-    fi
-    ln -sfn "$1" "$link"
 }
 
 install_tools() {
     local name version sha url programs pid pids=()
     say "Installing tools in $opt"
-    mkdir -p "$opt" "$bin"
+    mkdir -p "$opt"
     rm -rf "$opt"/.tmp.*
     while IFS='|' read -r name version sha url programs; do
         [[ $name == '#'* ]] && continue
@@ -241,45 +266,26 @@ install_nvim_plugins() {
     if [[ ${#wrong[@]} -gt 0 ]]; then echo "    will finish on first start: ${wrong[*]}"; fi
 }
 
-# Existing files are moved to a backup folder, never deleted.
 link_configs() {
     local path target
     say "Linking configs"
     while IFS='|' read -r path target; do
-        if [[ -L $HOME/$path && $(readlink "$HOME/$path") == "$target" ]]; then continue; fi
-        if [[ -e $HOME/$path || -L $HOME/$path ]]; then
-            mkdir -p "$(dirname "$backup/$path")"
-            mv "$HOME/$path" "$backup/$path"
-            echo "    saved your old ~/$path"
-        fi
-        mkdir -p "$(dirname "$HOME/$path")"
-        ln -s "$target" "$HOME/$path"
+        put_link "$path" "$target"
     done < <(links)
     if [[ -d $backup ]]; then echo "    backup: $backup"; fi
 }
 
 undo() {
-    local path target name saved
+    local path target saved
     while IFS='|' read -r path target; do
-        if [[ -L $HOME/$path && $(readlink "$HOME/$path") == "$target" ]]; then
-            rm "$HOME/$path"
-        fi
-        # Newest backup first.
-        while read -r saved; do
-            if [[ -e $saved/$path || -L $saved/$path ]] && [[ ! -e $HOME/$path ]]; then
-                mkdir -p "$(dirname "$HOME/$path")"
-                mv "$saved/$path" "$HOME/$path"
-                echo "    restored ~/$path"
-                break
-            fi
-        done < <(printf '%s\n' "$state"/backup/* | sort -r)
+        if is_ours "$path" "$target"; then rm "$HOME/$path"; fi
+        restore "$path"
     done < <(links)
-    for name in "$bin"/*; do
-        if [[ -L $name && $(readlink "$name") == "$opt"/* ]]; then rm "$name"; fi
+    for path in "$bin"/*; do
+        if [[ $(readlink "$path") == "$opt"/* ]]; then rm "$path"; fi
     done
     for saved in "$state"/backup/*/.local/bin/*; do
-        name=$bin/$(basename "$saved")
-        if [[ -e $saved || -L $saved ]] && [[ ! -e $name ]]; then mv "$saved" "$name"; fi
+        restore ".local/bin/${saved##*/}"
     done
     if grep -qs "$bin/kitty" ~/.local/share/applications/kitty.desktop; then
         rm ~/.local/share/applications/kitty.desktop
