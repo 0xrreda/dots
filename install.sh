@@ -182,21 +182,31 @@ install_fonts() {
     if has fc-cache; then fc-cache "$fonts"; fi
 }
 
+# Remove the links to programs that are gone, and put back what they replaced.
+clean_bin() {
+    local path
+    for path in "$bin"/*; do
+        if [[ ! -e $path && $(readlink "$path") == "$opt"/* ]]; then rm "$path"; fi
+    done
+    for path in "$state"/backup/*/.local/bin/*; do
+        restore ".local/bin/${path##*/}"
+    done
+}
+
 # Remove what an earlier version installed and this one no longer uses.
 clean_up() {
-    local path name
+    local path tools
     for path in "$fonts"/*; do
         grep -q "/${path##*/}$" "$repo/fonts.txt" || rm -f "$path"
     done
-    for path in "$opt"/*-[0-9]*; do
-        name=${path##*/}
-        name=${name%-*}
-        grep -q "^$name|" "$repo/tools.txt" || rm -rf "$path"
+    tools=$(cut -d'|' -f1,2 --output-delimiter=- "$repo/tools.txt")
+    for path in "$opt"/*; do
+        grep -qxF "${path##*/}" <<< "$tools" && continue
+        # A running kitty or nvim still needs its files. The next run removes them.
+        [[ -n $(find /proc/[0-9]*/exe -lname "*/dots/${path##*/}/*" 2>/dev/null) ]] || rm -rf "$path"
     done
-    rm -rf "$opt"/python*
-    rm -f "$state/small"
+    clean_bin
     # Links that now point to nothing.
-    find "$bin" -maxdepth 1 -xtype l -lname "$opt/*" -delete
     find "$HOME/.config" -maxdepth 3 -xtype l -lname "$repo/*" -delete
 }
 
@@ -283,14 +293,10 @@ undo() {
         if is_ours "$path" "$target"; then rm "$HOME/$path"; fi
         restore "$path"
     done < <(links)
-    for path in "$bin"/*; do
-        if [[ $(readlink "$path") == "$opt"/* ]]; then rm "$path"; fi
-    done
-    for saved in "$state"/backup/*/.local/bin/*; do
-        restore ".local/bin/${saved##*/}"
-    done
     if grep -qs "$opt/" "$HOME/$desktop"; then rm "$HOME/$desktop"; fi
     restore "$desktop"
+    rm -rf "$opt" "$fonts"
+    clean_bin
     # The first line is for light mode, the second for dark mode.
     if [[ -s $state/wallpaper.before ]]; then
         {
@@ -299,7 +305,6 @@ undo() {
         } < "$state/wallpaper.before" 2>/dev/null
         rm "$state/wallpaper.before"
     fi
-    rm -rf "$opt" "$fonts"
     say "Undone. Open a new terminal."
 }
 
