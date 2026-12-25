@@ -2,9 +2,9 @@
 
 My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, fd, ripgrep and zoxide. One command changes
-the colors and the font of all of it, live.
+the colors, the font and the wallpaper, live.
 
-![Six themes on the same windows](screenshot.jpg)
+![The three themes with their wallpapers, and the menu](screenshot.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
@@ -19,34 +19,34 @@ if git, curl, tar, xz, unzip, zsh, gcc or make is missing. Old configs are moved
 
 Needs x86_64 and glibc, so not Alpine or NixOS.
 
-## Themes
+## Themes, fonts and wallpapers
 
-    theme              # pick one with a live preview
-    theme unit-01      # switch
-    theme back         # previous theme
-    theme list
+    theme                 # menu with a live preview, Tab: themes, fonts, wallpapers
+    theme -t [NAME]       # next theme, or NAME
+    theme -f [NAME]       # next font, or NAME
+    theme -w [NAME]       # next wallpaper of this theme, or NAME
+    theme -b              # back to how it was before
+    theme -l              # list everything
 
-| Theme | Mood | Font |
+Flags can be combined: `theme -t dune -f monofur -w spice-flows`. The font stays
+when the theme changes, and each theme remembers its last wallpaper.
+
+| Theme | Mood | Wallpapers |
 | --- | --- | --- |
-| `cbrpnkd` | rusty industrial cyberpunk | SF Mono |
-| `unit-01` | Evangelion purple and acid green | Hurmit |
-| `blacklight` | fluorescent 70s velvet poster | Fantasque Sans |
-| `city-783` | red signs on wet concrete | Shure Tech Mono |
-| `retro-82` | teal and amber mainframe | IBM 3270 |
-| `lumon` | the cold office from Severance | Departure Mono |
-| `sakura-mochi` | hot pink and leaf green | Comic Shanns |
-| `deckard` | neon rain at midnight | Space Mono |
-| `akane` | Japanese red at dusk | Victor Mono, cursive italics |
-| `dune` | spice, sand and blue eyes | Monofur |
-| `phosphor` | old green screen, one amber lamp | BigBlue Terminal |
-| `kanagawa`, `oldworld`, `oxocarbon` | calmer | SF Mono |
+| `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
+| `dune` | spice, sand and blue eyes | deserts, worms and Arrakis |
+| `oldworld` | calm, dusty colors | old landscape paintings |
 
-A theme is one file in `themes/`: its font, font size and colors. To add one,
-copy a file, change it, and run `theme NAME`. The files in `templates/` say where
-each color goes. New fonts go in `fonts.txt`, then run `./install.sh`.
+Fonts: `sf-mono`, `departure`, `3270`, `bigblue`, `comic-shanns`, `fantasque`,
+`hurmit`, `monofur`, `shure-tech`, `space-mono` and `victor`.
 
-To keep one font for every theme on a computer, put `font_family` and
-`font_size` in `~/.config/kitty/local.conf`.
+- **New wallpaper**: put the picture in `wallpapers/THEME/`.
+- **New theme**: copy a file in `themes/` and change its colors. The files in
+  `templates/` say where each color goes.
+- **New font**: add it to `fonts.txt`, then run `./install.sh`.
+
+Wallpapers work on GNOME, KDE, sway, Hyprland (with swww or awww), and anywhere
+else that has `feh`.
 
 ## 42
 
@@ -61,7 +61,7 @@ The configs in `~` are links into this folder, so edit them as usual, then
 commit and push. On another computer, run `git pull && ./install.sh`.
 
 - `config/`: the configs
-- `tools.txt`, `fonts.txt`: what to download, with checksums
+- `tools.txt`, `fonts.txt`, `wallpapers.txt`: what to download, with checksums
 - `~/.zshrc.local`, `~/.config/kitty/local.conf`: settings for one computer;
   never committed
 
@@ -71,15 +71,20 @@ If you move this folder, run `./install.sh` again.
 
     ./install.sh --undo
 
-This removes the links, tools and fonts, and puts the old configs back.
+This removes the links, tools, fonts and wallpapers, and puts the old configs back.
 
 ## Credits
 
 The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-night-tmux)
 (license in `config/tmux/status`). nvim colors are applied by
-[tokyonight.nvim](https://github.com/folke/tokyonight.nvim). Palettes:
-OldWorld, Kanagawa, Oxocarbon, [Akane](https://github.com/Grenish/omarchy-akane-theme),
-and C B R P N K D, Unit-01, Blacklight, City 783, Retro 82, Lumon, Sakura Mochi,
-Deckard and Dune, adapted from [OldJobobo's Omarchy themes](https://github.com/OldJobobo).
-Fonts come from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) and
-[Departure Mono](https://github.com/rektdeckard/departure-mono).
+[tokyonight.nvim](https://github.com/folke/tokyonight.nvim).
+
+- Palettes: OldWorld by dgox16, and C B R P N K D and Dune, adapted from
+  [OldJobobo's Omarchy themes](https://github.com/OldJobobo), which also have
+  their wallpapers.
+- The `oldworld` wallpapers are paintings from the
+  [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0),
+  cropped and tinted: Heade, Church, Homer, Inness, Jansson, Linnell, Howard and
+  Ruisdael, in the order of the files.
+- Fonts come from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) and
+  [Departure Mono](https://github.com/rektdeckard/departure-mono).

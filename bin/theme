@@ -1,39 +1,100 @@
 #!/usr/bin/env bash
-# Switch the colors and font of the whole terminal. Every theme is one file in
-# themes/.
+# Switch the colors, the font and the wallpaper, each on its own.
+#   colors      themes/NAME.theme
+#   fonts       fonts.txt
+#   wallpapers  wallpapers/THEME/ and the ones listed in wallpapers.txt
 set -euo pipefail
 
-repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+self=$(readlink -f "$0")
+repo=$(dirname "$(dirname "$self")")
 state=$HOME/.local/state/dots
+downloaded=$HOME/.local/share/backgrounds/dots
 
 usage() {
     cat <<EOF
-theme           pick a theme with a live preview
-theme NAME      switch to NAME
-theme back      go back to the previous theme
-theme list      list the themes
-theme current   print the current theme
+theme              open the menu. Tab goes from themes to fonts to wallpapers
+
+theme -t [NAME]    next theme, or NAME
+theme -f [NAME]    next font, or NAME
+theme -w [NAME]    next wallpaper of this theme, or NAME
+
+theme -b           go back to how it was before the last change
+theme -l           list everything
+theme -h           show this help
+
+Flags can be combined: theme -t dune -f monofur -w spice-flows
 EOF
 }
 
-list() { (cd "$repo/themes" && printf '%s\n' *.theme | sed 's/\.theme$//'); }
-current() { cat "$state/current/name" 2>/dev/null || true; }
+fail() { echo "theme: $*" >&2; exit 1; }
 
-# Fill every {{color}} in templates/ and swap the result in at once.
-apply() {
-    local name=$1 file=$repo/themes/$1.theme new old key value script=''
-    if [[ ! $name =~ ^[a-z0-9-]+$ || ! -f $file ]]; then
-        echo "theme: no theme called '$name'. Try: theme list" >&2
-        return 1
-    fi
+names() {
+    case $1 in
+        theme) (cd "$repo/themes" && printf '%s\n' *.theme | sed 's/\.theme$//') ;;
+        font) grep -v '^#' "$repo/fonts.txt" | cut -d'|' -f1 | uniq ;;
+        wallpaper) wallpapers | cut -f1 ;;
+    esac
+}
+
+# The wallpapers of the current theme: NAME<tab>FILE, without the 01- in front.
+wallpapers() {
+    local theme file name
+    theme=$(now theme)
+    for file in "$repo/wallpapers/$theme"/* "$downloaded/$theme"/*; do
+        [[ $file =~ \.(jpg|jpeg|png|webp)$ && -f $file ]] || continue
+        name=${file##*/}
+        printf '%s\t%s\t%s\n' "$name" "$(sed -E 's/\.[a-z]+$//; s/^[0-9]+-//' <<< "$name")" "$file"
+    done | sort | cut -f2-
+}
+
+now() {
+    case $1 in
+        theme) cat "$state/current/name" 2>/dev/null || true ;;
+        font) cat "$state/current/font" 2>/dev/null || echo sf-mono ;;
+        wallpaper)
+            # Each theme remembers its own. The first one until it has.
+            local saved
+            saved=$(cat "$state/wallpaper/$(now theme)" 2>/dev/null) || true
+            names wallpaper | awk -v saved="$saved" '
+                NR == 1 { name = $0 }
+                $0 == saved { name = $0 }
+                END { if (NR) print name }' ;;
+    esac
+}
+
+# All names, starting from the current one.
+from_now() {
+    names "$1" | awk -v now="$(now "$1")" '
+        { name[NR] = $0; if ($0 == now) start = NR }
+        END { if (!start) start = 1
+              for (i = 0; i < NR; i++) print name[(start - 1 + i) % NR + 1] }'
+}
+
+use() {
+    local kind=$1 name=$2
+    grep -qxF -- "$name" < <(names "$kind") || fail "no $kind called '$name'. Try: theme -l"
+    case $kind in
+        theme) render "$name" "$(now font)"; show_wallpaper ;;
+        font) render "$(now theme)" "$name" ;;
+        wallpaper)
+            mkdir -p "$state/wallpaper"
+            echo "$name" > "$state/wallpaper/$(now theme)"
+            show_wallpaper ;;
+    esac
+}
+
+# Fill every {{name}} in templates/ and swap the result in at once.
+render() {
+    local theme=$1 font=$2 new old key value script size family file
+    IFS='|' read -r _ size family _ < <(grep "^$font|" "$repo/fonts.txt") ||
+        fail "no font called '$font'. Try: theme -l"
+    script="s/{{font}}/$family/g;s/{{font_size}}/$size/g;"
     while IFS='=' read -r key value; do
         [[ -z $key || $key == '#'* ]] && continue
-        if [[ ! $key =~ ^[a-z0-9_]+$ || ! $value =~ ^(#[0-9a-fA-F]{6}|[A-Za-z0-9. ]+)$ ]]; then
-            echo "theme: bad line in $file: $key=$value" >&2
-            return 1
-        fi
+        [[ $key =~ ^[a-z0-9_]+$ && $value =~ ^#[0-9a-fA-F]{6}$ ]] ||
+            fail "bad line in themes/$theme.theme: $key=$value"
         script+="s/{{$key}}/$value/g;"
-    done < "$file"
+    done < "$repo/themes/$theme.theme"
 
     mkdir -p "$state"
     new=$(mktemp -d "$state/theme.XXXXXX")
@@ -41,11 +102,11 @@ apply() {
         sed "$script" "$file" > "$new/$(basename "$file")"
     done
     if grep -rn '{{' "$new" >&2; then
-        echo "theme: '$name' is missing the colors above" >&2
         rm -r "$new"
-        return 1
+        fail "'$theme' is missing the colors above"
     fi
-    echo "$name" > "$new/name"
+    echo "$theme" > "$new/name"
+    echo "$font" > "$new/font"
 
     old=$(readlink "$state/current" || true)
     ln -sfn "$(basename "$new")" "$state/current.new"
@@ -74,47 +135,138 @@ reload() {
     fi
 }
 
-switch() {
+wallpaper_file() {
+    wallpapers | awk -F'\t' -v name="$1" '$1 == name { print $2; exit }'
+}
+
+# Put the current wallpaper on the desktop.
+show_wallpaper() {
+    local file uri key
+    [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] || return 0
+    file=$(wallpaper_file "$(now wallpaper)")
+    [[ -n $file ]] || return 0
+    case ${XDG_CURRENT_DESKTOP:-} in
+        *GNOME* | *Unity* | *Budgie* | *Pantheon*)
+            # install.sh --undo puts the old wallpaper back.
+            if [[ ! -f $state/wallpaper.before ]]; then
+                for key in picture-uri picture-uri-dark; do
+                    gsettings get org.gnome.desktop.background "$key"
+                done > "$state/wallpaper.before" 2>/dev/null || true
+            fi
+            uri=${file//%/%25}
+            uri=${uri// /%20}
+            uri=file://${uri//#/%23}
+            # Old GNOME versions have no picture-uri-dark.
+            gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
+            gsettings set org.gnome.desktop.background picture-uri "$uri" ;;
+        *KDE*) plasma-apply-wallpaperimage "$file" >/dev/null ;;
+        *sway*) swaymsg -q "output * bg \"$file\" fill" ;;
+        *Hyprland* | *niri*) if command -v awww >/dev/null; then awww img "$file"; else swww img "$file"; fi ;;
+        *) feh --no-fehbg --bg-fill "$file" ;;
+    esac || echo "theme: could not set the wallpaper on this desktop: $file" >&2
+}
+
+# theme, font and wallpaper in one line, to come back to.
+look() { printf '%s|%s|%s\n' "$(now theme)" "$(now font)" "$(now wallpaper)"; }
+
+remember() {
+    if [[ $1 != "$(look)" ]]; then echo "$1" > "$state/previous"; fi
+}
+
+restore() {
+    local theme font wallpaper
+    IFS='|' read -r theme font wallpaper <<< "$1"
+    use theme "$theme"
+    if [[ -n $font ]]; then use font "$font"; fi
+    if [[ -n $wallpaper ]]; then use wallpaper "$wallpaper"; fi
+}
+
+list() {
+    local kind
+    for kind in theme font wallpaper; do
+        printf '%ss\n' "$kind"
+        names "$kind" | awk -v now="$(now "$kind")" '{ print ($0 == now ? "  * " : "    ") $0 }'
+    done
+}
+
+menu() {
     local before
-    before=$(current)
-    apply "$1"
-    if [[ -n $before && $before != "$1" ]]; then echo "$before" > "$state/previous"; fi
-}
-
-swatch() {
-    local key value
-    while IFS='=' read -r key value; do
-        if [[ $key == font ]]; then printf '%s\n\n' "$value"; fi
-        [[ $value =~ ^#[0-9a-fA-F]{6}$ ]] || continue
-        printf '\e[48;2;%d;%d;%dm      \e[0m %s\n' \
-            "0x${value:1:2}" "0x${value:3:2}" "0x${value:5:2}" "$key"
-    done < "$repo/themes/$1.theme"
-}
-
-pick() {
-    local before choice row
-    before=$(current)
-    row=$(list | grep -nxF "$before" | cut -d: -f1) || true
-    if choice=$(list | fzf --height=60% --reverse --prompt='theme> ' \
-        --header='enter: keep   esc: cancel' \
-        --preview="'$0' _swatch {}" \
-        --sync --bind="start:pos(${row:-1})" --bind="focus:execute-silent('$0' _apply {})"); then
-        apply "$choice"
-        if [[ -n $before && $before != "$choice" ]]; then echo "$before" > "$state/previous"; fi
-    elif [[ -n $before ]]; then
-        apply "$before"
+    before=$(look)
+    if from_now theme | fzf --no-height --reverse --sync --prompt='theme> ' \
+        --header='tab: themes / fonts / wallpapers   enter: keep   esc: cancel' \
+        --preview="'$self' _preview {}" \
+        --bind="tab:transform('$self' _tab),load:first" \
+        --bind="focus:execute-silent('$self' _use {})" >/dev/null; then
+        remember "$before"
+    else
+        restore "$before"
     fi
 }
 
+# fzf tells the open list through its prompt.
+menu_kind() { echo "${FZF_PROMPT%> }"; }
+
+menu_tab() {
+    local next
+    case $(menu_kind) in
+        theme) next=font ;;
+        font) next=wallpaper ;;
+        *) next=theme ;;
+    esac
+    echo "change-prompt($next> )+clear-query+reload-sync('$self' _from_now $next)"
+}
+
+menu_preview() {
+    local key value
+    case $(menu_kind) in
+        theme)
+            while IFS='=' read -r key value; do
+                [[ $value =~ ^#[0-9a-fA-F]{6}$ ]] || continue
+                printf '\e[48;2;%d;%d;%dm      \e[0m %s\n' \
+                    "0x${value:1:2}" "0x${value:3:2}" "0x${value:5:2}" "$key"
+            done < "$repo/themes/$1.theme" ;;
+        font)
+            printf '%s\n\n' "$1" 'The quick brown fox jumps' 'over the lazy dog' \
+                '0O 1lI| {}[]() <= >= != ->' $'\e[1mbold\e[0m  \e[3mitalic\e[0m' ;;
+        wallpaper)
+            kitten icat --clear --stdin=no --transfer-mode=memory --unicode-placeholder \
+                --place="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}@0x0" "$(wallpaper_file "$1")" ;;
+    esac
+}
+
 case ${1:-} in
-    '') pick ;;
-    -h | --help | help) usage ;;
-    list) list ;;
-    current) current ;;
-    back)
-        [[ -f $state/previous ]] || { echo "theme: no previous theme" >&2; exit 1; }
-        switch "$(cat "$state/previous")" ;;
-    _apply) apply "$2" ;;
-    _swatch) swatch "$2" ;;
-    *) switch "$1" ;;
+    '') menu; exit ;;
+    -h | --help) usage; exit ;;
+    -l | --list) list; exit ;;
+    _use) if [[ -n $2 ]]; then use "$(menu_kind)" "$2"; fi; exit ;;
+    _from_now) from_now "$2"; exit ;;
+    _tab) menu_tab; exit ;;
+    _preview) if [[ -n $2 ]]; then menu_preview "$2"; fi; exit ;;
 esac
+
+before=$(look)
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -t | --theme) kind=theme ;;
+        -f | --font) kind=font ;;
+        -w | --wallpaper) kind=wallpaper ;;
+        -b | --back)
+            [[ -f $state/previous ]] || fail "nothing to go back to"
+            restore "$(cat "$state/previous")"
+            shift
+            continue ;;
+        -*) fail "unknown flag '$1'. Try: theme -h" ;;
+        *) set -- -t "$@"; kind=theme ;; # theme NAME
+    esac
+    shift
+    if [[ $# -gt 0 && $1 != -* ]]; then
+        name=$1
+        shift
+    else
+        name=$(from_now "$kind" | sed -n 2p)
+        [[ -n $name ]] || fail "there is no other $kind"
+    fi
+    use "$kind" "$name"
+    echo "$kind: $name"
+done
+remember "$before"

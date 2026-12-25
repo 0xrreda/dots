@@ -12,6 +12,7 @@ backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
 fonts=$HOME/.local/share/fonts/dots
+wallpapers=$HOME/.local/share/backgrounds/dots
 
 # where it goes (in ~) | what it points to
 links() {
@@ -61,6 +62,8 @@ system_packages() {
         for cmd in git curl tar xz zsh; do
             has "$cmd" || die "ask an administrator to run: $install ${missing[*]}"
         done
+        # Python can unpack zip files too.
+        has unzip || has python3 || die "ask an administrator to run: $install unzip"
         say "Missing, but the setup still works: ${missing[*]}"
         return
     fi
@@ -160,18 +163,20 @@ install_tools() {
         "$kitty/share/applications/kitty.desktop" > "$apps/kitty.desktop"
 }
 
-install_fonts() {
+install_fonts_and_wallpapers() {
     local sha url file pid pids=()
-    mkdir -p "$fonts"
-    say "Installing the fonts"
-    while IFS='|' read -r sha url; do
-        file=$fonts/${url##*/}
-        [[ $sha == '#'* || -f $file ]] && continue
+    say "Installing the fonts and wallpapers"
+    while IFS='|' read -r file sha url; do
+        [[ -f $file ]] && continue
+        mkdir -p "$(dirname "$file")"
         { download "$url" "$sha" "$file.part" && mv "$file.part" "$file"; } &
         pids+=($!)
-    done < "$repo/fonts.txt"
+    done < <(
+        awk -F'|' -v to="$fonts" '!/^#/ { n = split($5, path, "/"); print to "/" path[n] "|" $4 "|" $5 }' "$repo/fonts.txt"
+        awk -F'|' -v to="$wallpapers" '!/^#/ { print to "/" $1 "/" $2 ".jpg|" $3 "|" $4 }' "$repo/wallpapers.txt"
+    )
     for pid in ${pids[@]+"${pids[@]}"}; do
-        wait "$pid" || die "a font failed to download. Run ./install.sh again."
+        wait "$pid" || die "a font or wallpaper failed to download. Run ./install.sh again."
     done
     if has fc-cache; then fc-cache "$fonts"; fi
 }
@@ -268,7 +273,15 @@ undo() {
     if grep -qs "$bin/kitty" ~/.local/share/applications/kitty.desktop; then
         rm ~/.local/share/applications/kitty.desktop
     fi
-    rm -rf "$opt" "$fonts"
+    # The first line is for light mode, the second for dark mode.
+    if [[ -s $state/wallpaper.before ]]; then
+        {
+            read -r saved && gsettings set org.gnome.desktop.background picture-uri "$saved" || true
+            read -r saved && gsettings set org.gnome.desktop.background picture-uri-dark "$saved" || true
+        } < "$state/wallpaper.before" 2>/dev/null
+        rm "$state/wallpaper.before"
+    fi
+    rm -rf "$opt" "$fonts" "$wallpapers"
     say "Undone. Open a new terminal."
 }
 
@@ -287,13 +300,13 @@ system_packages
 export PATH=$bin:$PATH
 install_tools
 install_python_tools
-install_fonts
+install_fonts_and_wallpapers
 install_tmux_plugins
 link_configs
 # Keep the current theme, unless it is no longer in themes/.
 theme=$(cat "$state/current/name" 2>/dev/null || true)
 [[ -f $repo/themes/$theme.theme ]] || theme=cbrpnkd
-"$repo/bin/theme" "$theme"
+"$repo/bin/theme" -t "$theme"
 
 install_shell_and_nvim_plugins
 
