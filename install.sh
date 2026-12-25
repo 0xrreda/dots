@@ -108,10 +108,13 @@ system_packages() {
     sudo $install "${missing[@]}" || die "could not install: ${missing[*]}"
 }
 
+# check SHA256 FILE
+check() { echo "$1  $2" | sha256sum --check >/dev/null 2>&1; }
+
 # download URL SHA256 FILE
 download() {
     curl -fsSL --retry 3 -o "$3" "$1" || { echo "download failed: $1" >&2; return 1; }
-    echo "$2  $3" | sha256sum --check --quiet >&2 || { echo "wrong checksum: $1" >&2; return 1; }
+    check "$2" "$3" || { echo "wrong checksum: $1" >&2; return 1; }
 }
 
 install_tool() {
@@ -172,7 +175,7 @@ install_fonts() {
     say "Installing the fonts"
     while IFS='|' read -r _ _ _ sha url; do
         file=$fonts/${url##*/}
-        [[ $url != https* || -f $file ]] && continue
+        if [[ $url != https* ]] || check "$sha" "$file"; then continue; fi
         { download "$url" "$sha" "$file.part" && mv "$file.part" "$file"; } &
         pids+=($!)
     done < "$repo/fonts.txt"
