@@ -4,7 +4,7 @@ My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, ripgrep and zoxide. One command changes
 the colors, the font and the wallpaper, live.
 
-![The three themes, each with two of its wallpapers](screenshot.jpg)
+![The three themes, each with two of its wallpapers](preview.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
