@@ -23,6 +23,7 @@ REPO = Path(__file__).resolve().parents[2]
 THEMES = {
     'cbrpnkd': ('C B R P N K D', (256, 8, 52)),
     'dune': ('Dune', (272, -4, 62)),
+    'edgerunners': ('Edgerunners', (260, 4, 43)),
     'kintsugi': ('Kintsugi', (256, 8, 38)),
     'navigator': ('Navigator', (256, 21, 45)),
     'oldworld': ('Old World', (256, 10, 48)),

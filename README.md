@@ -4,7 +4,7 @@ My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, ripgrep and zoxide. One command changes
 the colors, the font and the wallpaper, live. The [browser](#browser) follows.
 
-![The five themes, each with two of its wallpapers](preview.jpg)
+![The six themes, each with two of its wallpapers](preview.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
@@ -36,6 +36,7 @@ when the theme changes, and each theme remembers its last wallpaper.
 | --- | --- | --- |
 | `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
 | `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
+| `edgerunners` | mint, jacket yellow and pink, at night | David, Lucy and Night City |
 | `kintsugi` | indigo ink, mended with gold and blue | Japanese prints of broken bowls |
 | `navigator` | parchment, brass and sea | old maps of the world |
 | `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
@@ -58,7 +59,7 @@ else that has `feh`.
 
 ## Browser
 
-![The five themes in the browser](browser/preview.jpg)
+![The six themes in the browser](browser/preview.jpg)
 
 Every theme also has a drawn scene for Brave and Helium. Tell the browser once where
 to find it:
@@ -66,8 +67,9 @@ to find it:
 1. Open `chrome://extensions` and turn on *Developer mode*.
 2. Click *Load unpacked* and choose the folder `browser/current`.
 
-From then on, it shows the current theme every time it starts. Private windows keep
-their own look.
+From then on, it shows the current theme every time it starts. The folder of a single
+theme works too, but then the browser does not follow the `theme` command. Private
+windows keep their own look.
 
 Brave has its own pictures on new tabs. To see the scene there, click the gear on a
 new tab, then *Background Image* and *Upload from device*, and choose
@@ -120,6 +122,11 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
   [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which
   has no license. So they are not in this repo: `install.sh` downloads them from
   there.
+- `edgerunners` is a fan theme for the anime Cyberpunk: Edgerunners by CD PROJEKT RED
+  and Studio Trigger. Its browser scene is drawn for this repo. Its wallpapers come from
+  the anime, the game and other fans. They belong to their makers, so they are not in
+  this repo: `install.sh` downloads them from the addresses in
+  [wallpapers.txt](wallpapers.txt).
 - The first four `oldworld` wallpapers are paintings from the
   [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0),
   cropped and tinted: Heade, Church, Inness and Ruisdael, in the order of the

@@ -3,10 +3,25 @@
 __pycache__/
 
 # From wallpapers.txt. Only these, so that your own pictures still get pushed.
+wallpapers/edgerunners/01-rocket.jpg
+wallpapers/edgerunners/02-on-the-moon.jpg
+wallpapers/edgerunners/03-neon-rain.jpg
+wallpapers/edgerunners/04-rooftop.jpg
+wallpapers/edgerunners/05-over-the-city.jpg
+wallpapers/edgerunners/06-neon-lucy.png
+wallpapers/edgerunners/07-sandevistan.jpg
+wallpapers/edgerunners/08-window.jpg
+wallpapers/edgerunners/09-megabuilding.png
+wallpapers/edgerunners/10-beyond-the-future.jpg
+wallpapers/edgerunners/11-from-above.jpg
+wallpapers/edgerunners/12-lucy-moon.jpg
+wallpapers/edgerunners/13-porsche.jpg
+wallpapers/edgerunners/14-alley.jpg
 wallpapers/navigator/01-celestial-globe.jpg
 wallpapers/navigator/02-great-circle.jpg
 wallpapers/navigator/03-cyrillic-time.jpg
 *.part
 
-# The theme the browser has loaded, copied there by bin/theme.
+# The theme the browser has loaded, copied there by bin/theme, and the browser's cache.
 browser/current*
+*.pak

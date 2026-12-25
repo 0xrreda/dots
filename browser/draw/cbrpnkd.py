@@ -56,7 +56,7 @@ def skyline(R, x0, x1, base, height, wlo, whi, gap=0):
     return out
 
 
-def buildings(a, R, row, base, fill, line, sw, lights, step, size, masts=0, k=1):
+def buildings(a, R, row, base, fill, line, sw, lights, step, size, masts=0, k=1, colors=(WARM, WARM, AMBER, AMBER, NEON), pole=NEON, lamp=RED):
     a.path(''.join(poly([(x, base)] + top + [(x + w, base)]) for x, w, y, top in row), fill, stroke=line, sw=sw)
     win = {}
     for x, w, y, top in row:
@@ -68,26 +68,26 @@ def buildings(a, R, row, base, fill, line, sw, lights, step, size, masts=0, k=1)
         while yy < base - step:
             for i in range(m):
                 if R.random() < p:
-                    c = R.choice((WARM, WARM, AMBER, AMBER, NEON))
+                    c = R.choice(colors)
                     win[c] = win.get(c, '') + f'M{n(x + off + i * step)} {n(yy)}v{n(size * 1.45)}'
             yy += step * 1.45
     for c, d in win.items():
         a.path(d, stroke=c, sw=n(size), op=.9)
     for x, w, y, top in row:
         if R.random() < masts and w > 5 * k:
-            mast(a, x + w * R.uniform(.35, .65), y, R.uniform(8, 15) * k, k)
+            mast(a, x + w * R.uniform(.35, .65), y, R.uniform(8, 15) * k, k, pole, lamp)
 
 
-def mast(a, x, y, h, k=1):
-    a.path(f'M{n(x)} {n(y)}v{n(-h)}M{n(x - 1.5 * k)} {n(y - h * .42)}h{n(3 * k)}M{n(x - 1 * k)} {n(y - h * .66)}h{n(2 * k)}', stroke=NEON, sw=n(.4 * k))
+def mast(a, x, y, h, k=1, pole=NEON, lamp=RED):
+    a.path(f'M{n(x)} {n(y)}v{n(-h)}M{n(x - 1.5 * k)} {n(y - h * .42)}h{n(3 * k)}M{n(x - 1 * k)} {n(y - h * .66)}h{n(2 * k)}', stroke=pole, sw=n(.4 * k))
     a.circle(x, y - h, 4 * k, 'url(#r)')
-    a.circle(x, y - h, .75 * k, RED)
+    a.circle(x, y - h, .75 * k, lamp)
 
 
-def sign(a, x, y, word, c, s=1):
+def sign(a, x, y, word, c, s=1, dark='#0c0a06', back='#090703'):
     h = 5.6 * len(word) * s + 1.8 * s
-    a.path(f"M{n(x)} {n(y)}h{n(8 * s)}v{n(h)}h{n(-8 * s)}z", '#090703', stroke=c, sw=n(1.5 * s), op=.35, extra=ROUND)
-    a.path(f"M{n(x)} {n(y)}h{n(8 * s)}v{n(h)}h{n(-8 * s)}z", '#0c0a06', stroke=c, sw=n(.5 * s), extra=ROUND)
+    a.path(f"M{n(x)} {n(y)}h{n(8 * s)}v{n(h)}h{n(-8 * s)}z", back, stroke=c, sw=n(1.5 * s), op=.35, extra=ROUND)
+    a.path(f"M{n(x)} {n(y)}h{n(8 * s)}v{n(h)}h{n(-8 * s)}z", dark, stroke=c, sw=n(.5 * s), extra=ROUND)
     for i, ch in enumerate(word):
         a.add(f"<text x='{n(x + 4 * s)}' y='{n(y + (5.7 + 5.6 * i) * s)}' text-anchor='middle' font-size='{n(5.6 * s)}' font-weight='700' font-family='{FONT}' fill='{c}'>{ch}</text>")
 
