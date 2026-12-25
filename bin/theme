@@ -17,6 +17,7 @@ theme -t [NAME]    next theme, or NAME
 theme -f [NAME]    next font, or NAME
 theme -w [NAME]    next wallpaper of this theme, or NAME
 
+theme -r           turn the wallpaper change every 10 minutes off or on
 theme -b           go back to how it was before the last change
 theme -l           list everything
 theme -h           show this help
@@ -167,6 +168,29 @@ show_wallpaper() {
     esac || echo "theme: could not set the wallpaper on this desktop: $file" >&2
 }
 
+# Run by the timer in config/systemd. After you change something yourself (previous)
+# or open the menu (wallpaper.saved), it waits at least 5 minutes.
+rotate() {
+    local name
+    [[ ! -e $state/no-rotate ]] || return 0
+    [[ -z $(find "$state"/{previous,wallpaper.saved} -maxdepth 0 -mmin -5 2>/dev/null) ]] || return 0
+    name=$(from_now wallpaper | sed -n 2p)
+    if [[ -n $name ]]; then use wallpaper "$name"; fi
+}
+
+# The timer always runs. A file turns it off, so install.sh does not turn it on.
+toggle_rotate() {
+    systemctl --user is-active -q dots-wallpaper.timer 2>/dev/null ||
+        fail "the timer is not running. It needs systemd, and ./install.sh starts it"
+    if [[ -e $state/no-rotate ]]; then
+        rm "$state/no-rotate"
+        echo "rotate: on"
+    else
+        touch "$state/no-rotate"
+        echo "rotate: off"
+    fi
+}
+
 # theme, font and wallpaper in one line, to come back to.
 look() { printf '%s|%s|%s\n' "$(now theme)" "$(now font)" "$(now wallpaper)"; }
 
@@ -249,6 +273,7 @@ case ${1:-} in
     -l | --list) list; exit ;;
     _use) if [[ -n $2 ]]; then use "$(menu_kind)" "$2"; fi; exit ;;
     _from_now) from_now "$2"; exit ;;
+    _rotate) rotate; exit ;;
     _tab) menu_tab; exit ;;
     _preview) if [[ -n $2 ]]; then menu_preview "$2"; fi; exit ;;
 esac
@@ -261,6 +286,10 @@ while [[ $# -gt 0 ]]; do
         -t | --theme) kind=theme ;;
         -f | --font) kind=font ;;
         -w | --wallpaper) kind=wallpaper ;;
+        -r | --rotate)
+            toggle_rotate
+            shift
+            continue ;;
         -b | --back)
             [[ -f $state/previous ]] || fail "nothing to go back to"
             restore "$(cat "$state/previous")"

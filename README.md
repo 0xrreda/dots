@@ -25,6 +25,7 @@ Alpine or NixOS.
     theme -t [NAME]       # next theme, or NAME
     theme -f [NAME]       # next font, or NAME
     theme -w [NAME]       # next wallpaper of this theme, or NAME
+    theme -r              # turn the wallpaper change every 10 minutes off or on
     theme -b              # back to how it was before
     theme -l              # list everything
 
@@ -47,6 +48,10 @@ Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 - **New theme**: copy a file in `themes/` and change its colors. The files in
   `templates/` say where each color goes.
 - **New font**: add it to `fonts.txt`, then run `./install.sh`.
+
+Every 10 minutes the next wallpaper of the theme comes up. This needs systemd. To
+change how often, edit `config/systemd/dots-wallpaper.timer` and run
+`./install.sh`.
 
 Wallpapers work on GNOME, KDE, sway, Hyprland (with swww or awww), and anywhere
 else that has `feh`.

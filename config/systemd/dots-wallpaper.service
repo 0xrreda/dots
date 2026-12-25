@@ -1,0 +1,6 @@
+[Unit]
+Description=Show the next wallpaper of the current theme
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/theme _rotate

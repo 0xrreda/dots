@@ -1,0 +1,5 @@
+[Unit]
+Description=Show the next wallpaper of the current theme every 10 minutes
+
+[Timer]
+OnCalendar=*:0/10

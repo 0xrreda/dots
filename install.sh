@@ -33,6 +33,9 @@ links() {
 .config/yazi/package.toml|$repo/config/yazi/package.toml
 .config/yazi/plugins|$repo/config/yazi/plugins
 .config/yazi/theme.toml|$state/current/yazi.toml
+.config/systemd/user/dots-wallpaper.service|$repo/config/systemd/dots-wallpaper.service
+.config/systemd/user/dots-wallpaper.timer|$repo/config/systemd/dots-wallpaper.timer
+.config/systemd/user/timers.target.wants/dots-wallpaper.timer|$repo/config/systemd/dots-wallpaper.timer
 .local/bin/theme|$repo/bin/theme
 EOF
 }
@@ -306,12 +309,21 @@ link_configs() {
     if [[ -d $backup ]]; then echo "    backup: $backup"; fi
 }
 
+# Changes the wallpaper every 10 minutes.
+start_timer() {
+    if ! { systemctl --user daemon-reload && systemctl --user restart dots-wallpaper.timer; } 2>/dev/null; then
+        echo "    the wallpaper will not change by itself: that needs systemd"
+    fi
+}
+
 undo() {
     local path target saved
+    systemctl --user stop dots-wallpaper.timer 2>/dev/null || true
     while IFS='|' read -r path target; do
         if is_ours "$path" "$target"; then rm "$HOME/$path"; fi
         restore "$path"
     done < <(links)
+    systemctl --user daemon-reload 2>/dev/null || true
     if grep -qs "$opt/" "$HOME/$desktop"; then rm "$HOME/$desktop"; fi
     restore "$desktop"
     rm -rf "$opt" "$fonts"
@@ -348,6 +360,7 @@ install_fonts
 install_wallpapers
 install_tmux_plugins
 link_configs
+start_timer
 clean_up
 # Keep the current theme, unless it is no longer in themes/.
 theme=$(cat "$state/current/name" 2>/dev/null || true)
