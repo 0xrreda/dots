@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Kintsugi",
+  "version": "1.0",
+  "icons": {
+    "128": "icon.png"
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_frame_inactive": "frame_inactive.png",
+      "theme_tab_background": "tab_background.png",
+      "theme_tab_background_inactive": "tab_background_inactive.png",
+      "theme_toolbar": "toolbar.png",
+      "theme_ntp_background": "new-tab.png"
+    },
+    "colors": {
+      "frame": [21, 26, 61],
+      "frame_inactive": [21, 26, 61],
+      "toolbar": [28, 33, 71],
+      "toolbar_text": [214, 206, 177],
+      "toolbar_button_icon": [212, 180, 126],
+      "bookmark_text": [214, 206, 177],
+      "tab_text": [232, 226, 200],
+      "tab_background_text": [214, 206, 177],
+      "tab_background_text_inactive": [214, 206, 177],
+      "omnibox_background": [33, 39, 79],
+      "omnibox_text": [214, 206, 177],
+      "ntp_background": [28, 33, 71],
+      "ntp_text": [214, 206, 177],
+      "ntp_link": [212, 180, 126],
+      "ntp_header": [179, 166, 120]
+    },
+    "tints": {
+      "frame": [-1, -1, -1],
+      "frame_inactive": [-1, -1, -1]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

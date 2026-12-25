@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Switch the colors, the font and the wallpaper, each on its own.
-#   colors      themes/NAME.theme
+#   colors      themes/NAME.theme, and browser/NAME/ for the browser
 #   fonts       fonts.txt
 #   wallpapers  wallpapers/THEME/
 set -euo pipefail
@@ -75,7 +75,7 @@ use() {
     local kind=$1 name=$2
     grep -qxF -- "$name" < <(names "$kind") || fail "no $kind called '$name'. Try: theme -l"
     case $kind in
-        theme) render "$name" "$(now font)"; show_wallpaper ;;
+        theme) render "$name" "$(now font)"; show_wallpaper; dress_browser "$name" ;;
         font) render "$(now theme)" "$name" ;;
         wallpaper)
             mkdir -p "$state/wallpaper"
@@ -166,6 +166,18 @@ show_wallpaper() {
         *Hyprland* | *niri*) if command -v awww >/dev/null; then awww img "$file"; else swww img "$file"; fi ;;
         *) feh --no-fehbg --bg-fill "$file" ;;
     esac || echo "theme: could not set the wallpaper on this desktop: $file" >&2
+}
+
+# The browser loads browser/current, and looks at the files again when it starts.
+dress_browser() {
+    local new=$repo/browser/$1 current=$repo/browser/current
+    # The browser adds a .pak file. While it is there, it does not look at the others.
+    if [[ ! -d $new ]] || diff -rqx '*.pak' "$new" "$current" >/dev/null 2>&1; then return; fi
+    rm -rf "$current".*
+    cp -R "$new" "$current.new"
+    if [[ -d $current ]]; then mv "$current" "$current.old"; fi
+    mv "$current.new" "$current"
+    rm -rf "$current.old"
 }
 
 # Run by the timer in config/systemd. After you change something yourself (previous)

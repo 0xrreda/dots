@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Old World",
+  "version": "1.0",
+  "icons": {
+    "128": "icon.png"
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_frame_inactive": "frame_inactive.png",
+      "theme_tab_background": "tab_background.png",
+      "theme_tab_background_inactive": "tab_background_inactive.png",
+      "theme_toolbar": "toolbar.png",
+      "theme_ntp_background": "new-tab.png"
+    },
+    "colors": {
+      "frame": [19, 19, 20],
+      "frame_inactive": [19, 19, 20],
+      "toolbar": [22, 22, 23],
+      "toolbar_text": [201, 199, 205],
+      "toolbar_button_icon": [156, 162, 207],
+      "bookmark_text": [201, 199, 205],
+      "tab_text": [227, 225, 231],
+      "tab_background_text": [201, 199, 205],
+      "tab_background_text_inactive": [201, 199, 205],
+      "omnibox_background": [27, 27, 29],
+      "omnibox_text": [201, 199, 205],
+      "ntp_background": [22, 22, 23],
+      "ntp_text": [201, 199, 205],
+      "ntp_link": [156, 162, 207],
+      "ntp_header": [127, 134, 184]
+    },
+    "tints": {
+      "frame": [-1, -1, -1],
+      "frame_inactive": [-1, -1, -1]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

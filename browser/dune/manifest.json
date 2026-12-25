@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Dune",
+  "version": "1.0",
+  "icons": {
+    "128": "icon.png"
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_frame_inactive": "frame_inactive.png",
+      "theme_tab_background": "tab_background.png",
+      "theme_tab_background_inactive": "tab_background_inactive.png",
+      "theme_toolbar": "toolbar.png",
+      "theme_ntp_background": "new-tab.png"
+    },
+    "colors": {
+      "frame": [14, 10, 8],
+      "frame_inactive": [14, 10, 8],
+      "toolbar": [18, 13, 10],
+      "toolbar_text": [223, 193, 151],
+      "toolbar_button_icon": [224, 138, 46],
+      "bookmark_text": [223, 193, 151],
+      "tab_text": [88, 184, 194],
+      "tab_background_text": [223, 193, 151],
+      "tab_background_text_inactive": [223, 193, 151],
+      "omnibox_background": [29, 21, 16],
+      "omnibox_text": [223, 193, 151],
+      "ntp_background": [18, 13, 10],
+      "ntp_text": [223, 193, 151],
+      "ntp_link": [224, 138, 46],
+      "ntp_header": [176, 97, 31]
+    },
+    "tints": {
+      "frame": [-1, -1, -1],
+      "frame_inactive": [-1, -1, -1]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

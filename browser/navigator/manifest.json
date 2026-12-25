@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Navigator",
+  "version": "1.0",
+  "icons": {
+    "128": "icon.png"
+  },
+  "theme": {
+    "images": {
+      "theme_frame": "frame.png",
+      "theme_frame_inactive": "frame_inactive.png",
+      "theme_tab_background": "tab_background.png",
+      "theme_tab_background_inactive": "tab_background_inactive.png",
+      "theme_toolbar": "toolbar.png",
+      "theme_ntp_background": "new-tab.png"
+    },
+    "colors": {
+      "frame": [29, 28, 26],
+      "frame_inactive": [29, 28, 26],
+      "toolbar": [35, 34, 32],
+      "toolbar_text": [202, 197, 190],
+      "toolbar_button_icon": [209, 177, 135],
+      "bookmark_text": [202, 197, 190],
+      "tab_text": [230, 225, 217],
+      "tab_background_text": [202, 197, 190],
+      "tab_background_text_inactive": [202, 197, 190],
+      "omnibox_background": [46, 44, 42],
+      "omnibox_text": [202, 197, 190],
+      "ntp_background": [35, 34, 32],
+      "ntp_text": [202, 197, 190],
+      "ntp_link": [209, 177, 135],
+      "ntp_header": [176, 140, 82]
+    },
+    "tints": {
+      "frame": [-1, -1, -1],
+      "frame_inactive": [-1, -1, -1]
+    },
+    "properties": {
+      "ntp_background_alignment": "bottom",
+      "ntp_background_repeat": "no-repeat"
+    }
+  }
+}

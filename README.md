@@ -2,7 +2,7 @@
 
 My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, ripgrep and zoxide. One command changes
-the colors, the font and the wallpaper, live.
+the colors, the font and the wallpaper, live. The [browser](#browser) follows.
 
 ![The five themes, each with two of its wallpapers](preview.jpg)
 
@@ -56,6 +56,27 @@ change how often, edit `config/systemd/dots-wallpaper.timer` and run
 Wallpapers work on GNOME, KDE, sway, Hyprland (with swww or awww), and anywhere
 else that has `feh`.
 
+## Browser
+
+![The five themes in the browser](browser/preview.jpg)
+
+Every theme also has a drawn scene for Brave and Helium. Tell the browser once where
+to find it:
+
+1. Open `chrome://extensions` and turn on *Developer mode*.
+2. Click *Load unpacked* and choose the folder `browser/current`.
+
+From then on, it shows the current theme every time it starts. Private windows keep
+their own look.
+
+Brave has its own pictures on new tabs. To see the scene there, click the gear on a
+new tab, then *Background Image* and *Upload from device*, and choose
+`browser/THEME/new-tab.png`.
+
+The scenes are drawn by the Python code in `browser/draw/`. After a change, run
+`python3 browser/draw/make.py` and then `theme -t THEME`. A theme without a folder
+in `browser/` leaves the browser as it is.
+
 ## nvim
 
 Set up for Python: `ty` completes and checks types, `ruff` finds mistakes and
@@ -72,14 +93,16 @@ commit and push. On another computer, run `git pull && ./install.sh`.
 - `~/.zshrc.local`, `~/.config/kitty/local.conf`: settings for one computer;
   never committed
 
-If you move this folder, run `./install.sh` again.
+If you move this folder, run `./install.sh` again, and load `browser/current` in the
+browser again.
 
 ## Undo
 
     ./install.sh --undo
 
 This removes the links, tools and fonts, and puts the old configs back. The old
-wallpaper comes back too, but only on GNOME.
+wallpaper comes back too, but only on GNOME. The browser keeps its theme until you
+reset it in its settings, under Appearance.
 
 ## Credits
 
