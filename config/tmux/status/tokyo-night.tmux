@@ -7,10 +7,7 @@
 # email      hi@logico.com.ar                                         +
 # +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRIPTS_PATH="$CURRENT_DIR/src"
-
-source $SCRIPTS_PATH/themes.sh
+source ~/.local/state/dots/current/tmux.sh
 
 tmux set -g status-left-length 80
 tmux set -g status-right-length 150
@@ -29,26 +26,16 @@ tmux set -g pane-border-status off
 tmux set -g status-style bg="${THEME[background]}"
 tmux set -g popup-border-style "fg=${THEME[blue]}"
 
-TMUX_VARS="$(tmux show -g)"
+# Every digit of a window or pane number becomes an icon.
+dsquare="s/0/󰎢 /;s/1/󰎥 /;s/2/󰎨 /;s/3/󰎫 /;s/4/󰎲 /;s/5/󰎯 /;s/6/󰎴 /;s/7/󰎷 /;s/8/󰎺 /;s/9/󰎽 /"
+hsquare="s/0/󰎣 /;s/1/󰎦 /;s/2/󰎩 /;s/3/󰎬 /;s/4/󰎮 /;s/5/󰎰 /;s/6/󰎵 /;s/7/󰎸 /;s/8/󰎻 /;s/9/󰎾 /"
+window_number="#{$dsquare:window_index}"
+custom_pane="#{$hsquare:pane_index}"
+zoom_number="#{$dsquare:pane_index}"
 
-default_window_id_style="digital"
-default_pane_id_style="hsquare"
-default_zoom_id_style="dsquare"
-
-window_id_style="$(echo "$TMUX_VARS" | grep '@tokyo-night-tmux_window_id_style' | cut -d" " -f2)"
-pane_id_style="$(echo "$TMUX_VARS" | grep '@tokyo-night-tmux_pane_id_style' | cut -d" " -f2)"
-zoom_id_style="$(echo "$TMUX_VARS" | grep '@tokyo-night-tmux_zoom_id_style' | cut -d" " -f2)"
-
-window_id_style="${window_id_style:-$default_window_id_style}"
-pane_id_style="${pane_id_style:-$default_pane_id_style}"
-zoom_id_style="${zoom_id_style:-$default_zoom_id_style}"
-
-git_status="#($SCRIPTS_PATH/git-status.sh #{pane_current_path})"
-window_number="#($SCRIPTS_PATH/custom-number.sh #I $window_id_style)"
-custom_pane="#($SCRIPTS_PATH/custom-number.sh #P $pane_id_style)"
-zoom_number="#($SCRIPTS_PATH/custom-number.sh #P $zoom_id_style)"
-date_and_time="#($SCRIPTS_PATH/datetime-widget.sh)"
-current_path="#($SCRIPTS_PATH/path-widget.sh #{pane_current_path})"
+current_path="#[fg=blue,bg=default]░  #[fg=brightwhite,nobold,noitalics,nounderscore,nodim]#{s,^$HOME$,~,;s,^$HOME/,~/,:pane_current_path} "
+git_status="#(~/.config/tmux/status/git-status.sh #{q:pane_current_path})"
+date_and_time="$RESET#[fg=${THEME[foreground]},bg=${THEME[bblack]}] %Y-%m-%d ❬ %H:%M "
 
 #+--- Bars LEFT ---+
 # Session name

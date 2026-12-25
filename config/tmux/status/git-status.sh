@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 
-# Check if enabled
-ENABLED=$(tmux show-option -gv @tokyo-night-tmux_show_git)
-[[ ${ENABLED} -ne 1 ]] && exit 0
-
-CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$CURRENT_DIR/themes.sh"
+source ~/.local/state/dots/current/tmux.sh
 
 cd "$1" || exit 1
 RESET="#[fg=${THEME[foreground]},bg=${THEME[background]},nobold,noitalics,nounderscore,nodim]"
