@@ -33,7 +33,7 @@ when the theme changes, and each theme remembers its last wallpaper.
 | Theme | Mood | Wallpapers |
 | --- | --- | --- |
 | `cbrpnkd` | rusty industrial cyberpunk | robots, masks and a night city |
-| `dune` | spice, sand and blue eyes | real sand dunes on Mars, and old Egypt |
+| `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
 | `oldworld` | calm, dusty colors | old landscape paintings |
 
 Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
@@ -78,11 +78,22 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
 
 - Palettes: OldWorld by dgox16, and C B R P N K D and Dune, adapted from
   [OldJobobo's Omarchy themes](https://github.com/OldJobobo). Eight of the
-  `cbrpnkd` wallpapers come from there too (MIT).
-- The `oldworld` wallpapers are paintings from the
+  `cbrpnkd` wallpapers come from there too (MIT), and so do four AI-made ones in
+  `dune`: `sun-stair`, `second-of-night`, `interval` and `face-of-brass`.
+- The first four `oldworld` wallpapers are paintings from the
   [Cleveland Museum of Art](https://www.clevelandart.org/open-access) (CC0),
-  cropped and tinted: Heade, Church, Homer, Inness and Ruisdael, in the order of
-  the files. So are the two of Egypt in `dune`, by Merson and David Roberts.
+  cropped and tinted: Heade, Church, Inness and Ruisdael, in the order of the
+  files.
+- These old works are in the public domain, cropped and most of them recolored:
+  - [`isle-of-the-dead`](https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg) by Böcklin
+  - [`ninth-wave`](https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg) by Aivazovsky
+  - [`golden-castle`](https://commons.wikimedia.org/wiki/File:Theodor_Kittelsen_-_Far,_far_away_Soria_Moria_Palace_shimmered_like_Gold_-_Google_Art_Project.jpg) by Kittelsen
+  - [`giant-sphere`](https://commons.wikimedia.org/wiki/File:A_Newton_-_%C3%A9l%C3%A9vation_perspective_-_projet_n%C2%B0_14_-_planche_n%C2%B0_6_-_dessin_-_Boull%C3%A9e_(sig.)_-_btv1b531645749.jpg) by Boullée
+  - [`lion-and-sun`](https://commons.wikimedia.org/wiki/File:G%C3%A9r%C3%B4me,_Jean-L%C3%A9on;_The_Two_Majesties_(Les_Deux_Majest%C3%A9s);_1883.jpg) by Gérôme
+  - [`red-sunset`](https://commons.wikimedia.org/wiki/File:Red_Sunset_on_the_Dnieper_MET_DT2557.jpg) by Kuindzhi
+- `star-laser` is a photo by [ESO](https://www.eso.org/public/images/dsc_2983-final/)
+  ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cropped and with a
+  little more contrast and color.
 - The Mars dunes were photographed from orbit by
   [HiRISE](https://www.uahirise.org) (NASA/JPL-Caltech/University of Arizona).
 - Fonts come from [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) and
