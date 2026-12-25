@@ -10,6 +10,8 @@ backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
 fonts=$HOME/.local/share/fonts/dots
+nvim_data=$HOME/.local/share/nvim
+nvim_lock=$repo/config/nvim/lazy-lock.json
 
 # where it goes (in ~) | what it points to
 links() {
@@ -171,9 +173,13 @@ clean_up() {
     find "$HOME/.config" -maxdepth 3 -xtype l -lname "$repo/*" -delete
 }
 
+# at_commit FOLDER COMMIT
+at_commit() { [[ $(git -C "$1" rev-parse HEAD 2>/dev/null) == "$2" ]]; }
+
 # clone_at URL COMMIT FOLDER
 clone_at() {
-    [[ -d $3 ]] && return
+    at_commit "$3" "$2" && return
+    rm -rf "$3"
     git clone -q "$1" "$3"
     git -C "$3" -c advice.detachedHead=false checkout -q "$2"
 }
@@ -192,20 +198,47 @@ tmux-continuum 0698e8f4b17d6454c71bf5212895ec055c578da0 https://github.com/tmux-
 EOF
 }
 
-install_shell_and_nvim_plugins() {
-    local commit
-    say "Installing zsh and nvim plugins"
+install_zsh_plugins() {
+    say "Installing zsh plugins"
     # zinit stops halfway without a terminal, so start zsh in a hidden tmux.
     rm -f "$state/zsh-ready"
-    tmux -L dots-setup -f /dev/null new-session -d "zsh -ic 'touch $state/zsh-ready'"
+    tmux -L dots-setup -f /dev/null new-session -d \
+        "timeout --foreground 180 zsh -ic 'touch $state/zsh-ready'"
     while tmux -L dots-setup has-session 2>/dev/null; do sleep 1; done
-    [[ -f $state/zsh-ready ]] || echo "    zsh plugins will finish on first start"
+    [[ -f $state/zsh-ready ]] || echo "    will finish on first start"
     rm -f "$state/zsh-ready"
+}
 
-    commit=$(sed -n 's/.*"lazy.nvim".*"commit": "\([0-9a-f]*\)".*/\1/p' "$repo/config/nvim/lazy-lock.json")
-    clone_at https://github.com/folke/lazy.nvim "$commit" "$HOME/.local/share/nvim/lazy/lazy.nvim"
-    nvim --headless "+Lazy! restore" "+Lazy! clean" +qa >/dev/null 2>&1 ||
-        echo "    nvim plugins will finish on first start"
+# The plugins that are not at the commit in the lock file.
+wrong_nvim_plugins() {
+    local name commit
+    sed -n 's/^ *"\([^"]*\)": .*"commit": "\([0-9a-f]*\)".*/\1 \2/p' "$nvim_lock" |
+        while read -r name commit; do
+            at_commit "$nvim_data/lazy/$name" "$commit" || echo "$name"
+        done
+}
+
+install_nvim_plugins() {
+    local name commit wrong
+    say "Installing nvim plugins"
+    # nvim downloads the missing plugins at the commits in the lock file. But a
+    # plugin that is already there, from an older setup, stays as it is, and its
+    # commit is written to the lock file. So remove those first.
+    for name in $(wrong_nvim_plugins); do
+        rm -rf "$nvim_data/lazy/$name"
+        # Languages only work with the version that built them.
+        if [[ $name == nvim-treesitter ]]; then rm -rf "$nvim_data"/site/{parser,parser-info,queries}; fi
+    done
+    commit=$(sed -n 's/.*"lazy.nvim".*"commit": "\([0-9a-f]*\)".*/\1/p' "$nvim_lock")
+    clone_at https://github.com/folke/lazy.nvim "$commit" "$nvim_data/lazy/lazy.nvim"
+
+    # Plugins that fail to download disappear from the lock file. Put it back.
+    cp "$nvim_lock" "$state/lazy-lock.json"
+    nvim --headless "+Lazy! clean" +qa >/dev/null 2>&1 || true
+    cp "$state/lazy-lock.json" "$nvim_lock"
+    rm "$state/lazy-lock.json"
+    mapfile -t wrong < <(wrong_nvim_plugins)
+    if [[ ${#wrong[@]} -gt 0 ]]; then echo "    will finish on first start: ${wrong[*]}"; fi
 }
 
 # Existing files are moved to a backup folder, never deleted.
@@ -265,6 +298,8 @@ undo() {
 
 [[ $(uname -sm) == "Linux x86_64" ]] || die "only x86_64 Linux is supported"
 [[ $EUID -ne 0 ]] || die "run this as your normal user, without sudo"
+printf '%s\n' "glibc 2.35" "$(getconf GNU_LIBC_VERSION 2>/dev/null)" | sort -VC ||
+    die "this needs glibc 2.35 or newer, so at least Ubuntu 22.04, Debian 12 or Fedora 36"
 
 case ${1:-} in
     '') ;;
@@ -284,6 +319,7 @@ theme=$(cat "$state/current/name" 2>/dev/null || true)
 [[ -f $repo/themes/$theme.theme ]] || theme=cbrpnkd
 "$repo/bin/theme" -t "$theme"
 
-install_shell_and_nvim_plugins
+install_zsh_plugins
+install_nvim_plugins
 
 say "Done. Open kitty, then type: theme"

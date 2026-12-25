@@ -16,7 +16,8 @@ its checksum, so it does not matter what the distro ships. `sudo` is only used
 if git, curl, tar, xz, unzip, zsh or gcc is missing. Old configs are moved to
 `~/.local/state/dots/backup`.
 
-Needs x86_64 and glibc, so not Alpine or NixOS.
+Needs x86_64 and glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Fedora 36, but not
+Alpine or NixOS.
 
 ## Themes, fonts and wallpapers
 
