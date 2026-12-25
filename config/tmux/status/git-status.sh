@@ -1,89 +1,46 @@
 #!/usr/bin/env bash
-
-source ~/.local/state/dots/current/tmux.sh
+# git-status.sh FOLDER: the git part of the status bar
 
 cd "$1" || exit 1
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+[[ -n $branch ]] || exit 0
+
+# Never lock the repo, or a commit made at the same moment fails. `git diff`
+# ignores the variable, so it gets a setting too.
+export GIT_OPTIONAL_LOCKS=0
+
+source ~/.local/state/dots/current/tmux.sh
 RESET="#[fg=${THEME[foreground]},bg=${THEME[background]},nobold,noitalics,nounderscore,nodim]"
-BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-STATUS=$(git status --porcelain 2>/dev/null | grep -cE "^(M| M)")
 
-SYNC_MODE=0
-NEED_PUSH=0
+# count COLOR ICON NUMBER: shows nothing for 0
+count() {
+  if [[ $3 -gt 0 ]]; then echo -n "$RESET#[fg=${THEME[$1]},bold]$2 $3 "; fi
+}
 
-if [[ ${#BRANCH} -gt 25 ]]; then
-  BRANCH="${BRANCH:0:25}…"
-fi
-
-STATUS_CHANGED=""
-STATUS_INSERTIONS=""
-STATUS_DELETIONS=""
-STATUS_UNTRACKED=""
-
-if [[ $STATUS -ne 0 ]]; then
-  DIFF_COUNTS=($(git diff --numstat 2>/dev/null | awk 'NF==3 {changed+=1; ins+=$1; del+=$2} END {printf("%d %d %d", changed, ins, del)}'))
-  CHANGED_COUNT=${DIFF_COUNTS[0]}
-  INSERTIONS_COUNT=${DIFF_COUNTS[1]}
-  DELETIONS_COUNT=${DIFF_COUNTS[2]}
-
-  SYNC_MODE=1
-fi
-
-UNTRACKED_COUNT="$(git ls-files --other --exclude-standard | wc -l | bc)"
-
-if [[ $CHANGED_COUNT -gt 0 ]]; then
-  STATUS_CHANGED="${RESET}#[fg=${THEME[yellow]},bg=${THEME[background]},bold] ${CHANGED_COUNT} "
-fi
-
-if [[ $INSERTIONS_COUNT -gt 0 ]]; then
-  STATUS_INSERTIONS="${RESET}#[fg=${THEME[green]},bg=${THEME[background]},bold] ${INSERTIONS_COUNT} "
-fi
-
-if [[ $DELETIONS_COUNT -gt 0 ]]; then
-  STATUS_DELETIONS="${RESET}#[fg=${THEME[red]},bg=${THEME[background]},bold] ${DELETIONS_COUNT} "
-fi
-
-if [[ $UNTRACKED_COUNT -gt 0 ]]; then
-  STATUS_UNTRACKED="${RESET}#[fg=${THEME[black]},bg=${THEME[background]},bold] ${UNTRACKED_COUNT} "
-fi
-
-# Determine repository sync status
-if [[ $SYNC_MODE -eq 0 ]]; then
-  NEED_PUSH=$(git log @{push}.. | wc -l | bc)
-  if [[ $NEED_PUSH -gt 0 ]]; then
-    SYNC_MODE=2
+if git status --porcelain | grep -qE "^(M| M)"; then
+  color=bred sign="▒ 󱓎"
+  read -r changed insertions deletions < <(git -c diff.autoRefreshIndex=false diff --numstat |
+    awk '{ins += $1; del += $2} END {print NR, ins + 0, del + 0}')
+elif [[ $(git rev-list --count "@{push}..") -gt 0 ]]; then
+  color=red sign="▒ 󰛃"
+else
+  # Ask the remote every 5 minutes.
+  last_fetch=$(stat -c %Y "$(git rev-parse --git-path FETCH_HEAD)")
+  if ((EPOCHSECONDS - last_fetch > 300)); then
+    git fetch --atomic origin --negotiation-tip=HEAD
+  fi
+  if [[ -n $(git diff --numstat "$branch" "origin/$branch") ]]; then
+    color=magenta sign="▒ 󰛀"
   else
-    LAST_FETCH=$(stat -c %Y .git/FETCH_HEAD | bc)
-    NOW=$(date +%s | bc)
-
-    # if 5 minutes have passed since the last fetch
-    if [[ $((NOW - LAST_FETCH)) -gt 300 ]]; then
-      git fetch --atomic origin --negotiation-tip=HEAD
-    fi
-
-    # Check if the remote branch is ahead of the local branch
-    REMOTE_DIFF="$(git diff --numstat "${BRANCH}" "origin/${BRANCH}" 2>/dev/null)"
-    if [[ -n $REMOTE_DIFF ]]; then
-      SYNC_MODE=3
-    fi
+    color=green sign="▒ "
   fi
 fi
+untracked=$(git ls-files --other --exclude-standard | wc -l)
 
-# Set the status indicator based on the sync mode
-case "$SYNC_MODE" in
-1)
-  REMOTE_STATUS="$RESET#[bg=${THEME[background]},fg=${THEME[bred]},bold]▒ 󱓎"
-  ;;
-2)
-  REMOTE_STATUS="$RESET#[bg=${THEME[background]},fg=${THEME[red]},bold]▒ 󰛃"
-  ;;
-3)
-  REMOTE_STATUS="$RESET#[bg=${THEME[background]},fg=${THEME[magenta]},bold]▒ 󰛀"
-  ;;
-*)
-  REMOTE_STATUS="$RESET#[bg=${THEME[background]},fg=${THEME[green]},bold]▒ "
-  ;;
-esac
-
-if [[ -n $BRANCH ]]; then
-  echo "$REMOTE_STATUS $RESET$BRANCH $STATUS_CHANGED$STATUS_INSERTIONS$STATUS_DELETIONS$STATUS_UNTRACKED"
-fi
+if [[ ${#branch} -gt 25 ]]; then branch="${branch:0:25}…"; fi
+echo "$RESET#[fg=${THEME[$color]},bold]$sign $RESET$branch $(
+  count yellow "" "$changed"
+  count green "" "$insertions"
+  count red "" "$deletions"
+  count black "" "$untracked"
+)"
