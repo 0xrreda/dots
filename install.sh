@@ -12,13 +12,11 @@ backup=$state/backup/$(date +%Y%m%d-%H%M%S)
 opt=$HOME/.local/opt/dots
 bin=$HOME/.local/bin
 fonts=$HOME/.local/share/fonts/dots
-wallpapers=$HOME/.local/share/backgrounds/dots
 
 # where it goes (in ~) | what it points to
 links() {
     cat <<EOF
 .zshrc|$repo/config/zsh/.zshrc
-.config/zsh/pomo.sh|$repo/config/zsh/pomo.sh
 .config/kitty/kitty.conf|$repo/config/kitty/kitty.conf
 .config/kitty/session.conf|$repo/config/kitty/session.conf
 .config/kitty/theme.conf|$state/current/kitty.conf
@@ -163,22 +161,38 @@ install_tools() {
         "$kitty/share/applications/kitty.desktop" > "$apps/kitty.desktop"
 }
 
-install_fonts_and_wallpapers() {
+install_fonts() {
     local sha url file pid pids=()
-    say "Installing the fonts and wallpapers"
-    while IFS='|' read -r file sha url; do
-        [[ -f $file ]] && continue
-        mkdir -p "$(dirname "$file")"
+    mkdir -p "$fonts"
+    say "Installing the fonts"
+    while IFS='|' read -r _ _ _ sha url; do
+        file=$fonts/${url##*/}
+        [[ $url != https* || -f $file ]] && continue
         { download "$url" "$sha" "$file.part" && mv "$file.part" "$file"; } &
         pids+=($!)
-    done < <(
-        awk -F'|' -v to="$fonts" '!/^#/ { n = split($5, path, "/"); print to "/" path[n] "|" $4 "|" $5 }' "$repo/fonts.txt"
-        awk -F'|' -v to="$wallpapers" '!/^#/ { print to "/" $1 "/" $2 ".jpg|" $3 "|" $4 }' "$repo/wallpapers.txt"
-    )
+    done < "$repo/fonts.txt"
     for pid in ${pids[@]+"${pids[@]}"}; do
-        wait "$pid" || die "a font or wallpaper failed to download. Run ./install.sh again."
+        wait "$pid" || die "a font failed to download. Run ./install.sh again."
     done
     if has fc-cache; then fc-cache "$fonts"; fi
+}
+
+# Remove what an earlier version installed and this one no longer uses.
+clean_up() {
+    local path name
+    for path in "$fonts"/*; do
+        grep -q "/${path##*/}$" "$repo/fonts.txt" || rm -f "$path"
+    done
+    for path in "$opt"/*-[0-9]*; do
+        name=${path##*/}
+        name=${name%-*}
+        if ! grep -q "^$name|" "$repo/tools.txt" || [[ $name == node && -f $state/small ]]; then
+            rm -rf "$path"
+        fi
+    done
+    # Links that now point to nothing.
+    find "$bin" -maxdepth 1 -xtype l -lname "$opt/*" -delete
+    find "$HOME/.config" -maxdepth 3 -xtype l -lname "$repo/*" -delete
 }
 
 # clone_at URL COMMIT FOLDER
@@ -281,7 +295,7 @@ undo() {
         } < "$state/wallpaper.before" 2>/dev/null
         rm "$state/wallpaper.before"
     fi
-    rm -rf "$opt" "$fonts" "$wallpapers"
+    rm -rf "$opt" "$fonts"
     say "Undone. Open a new terminal."
 }
 
@@ -300,9 +314,10 @@ system_packages
 export PATH=$bin:$PATH
 install_tools
 install_python_tools
-install_fonts_and_wallpapers
+install_fonts
 install_tmux_plugins
 link_configs
+clean_up
 # Keep the current theme, unless it is no longer in themes/.
 theme=$(cat "$state/current/name" 2>/dev/null || true)
 [[ -f $repo/themes/$theme.theme ]] || theme=cbrpnkd

@@ -2,13 +2,12 @@
 # Switch the colors, the font and the wallpaper, each on its own.
 #   colors      themes/NAME.theme
 #   fonts       fonts.txt
-#   wallpapers  wallpapers/THEME/ and the ones listed in wallpapers.txt
+#   wallpapers  wallpapers/THEME/
 set -euo pipefail
 
 self=$(readlink -f "$0")
 repo=$(dirname "$(dirname "$self")")
 state=$HOME/.local/state/dots
-downloaded=$HOME/.local/share/backgrounds/dots
 
 usage() {
     cat <<EOF
@@ -40,7 +39,7 @@ names() {
 wallpapers() {
     local theme file name
     theme=$(now theme)
-    for file in "$repo/wallpapers/$theme"/* "$downloaded/$theme"/*; do
+    for file in "$repo/wallpapers/$theme"/*; do
         [[ $file =~ \.(jpg|jpeg|png|webp)$ && -f $file ]] || continue
         name=${file##*/}
         printf '%s\t%s\t%s\n' "$name" "$(sed -E 's/\.[a-z]+$//; s/^[0-9]+-//' <<< "$name")" "$file"
@@ -50,16 +49,19 @@ wallpapers() {
 now() {
     case $1 in
         theme) cat "$state/current/name" 2>/dev/null || true ;;
-        font) cat "$state/current/font" 2>/dev/null || echo sf-mono ;;
-        wallpaper)
-            # Each theme remembers its own. The first one until it has.
-            local saved
-            saved=$(cat "$state/wallpaper/$(now theme)" 2>/dev/null) || true
-            names wallpaper | awk -v saved="$saved" '
-                NR == 1 { name = $0 }
-                $0 == saved { name = $0 }
-                END { if (NR) print name }' ;;
+        font) saved_or_first font "$state/current/font" ;;
+        # Each theme remembers its own.
+        wallpaper) saved_or_first wallpaper "$state/wallpaper/$(now theme)" ;;
     esac
+}
+
+# The name saved in a file, or the first one if that is gone.
+saved_or_first() {
+    local saved
+    saved=$(cat "$2" 2>/dev/null) || true
+    names "$1" | awk -v saved="$saved" '
+        NR == 1 || $0 == saved { name = $0 }
+        END { if (NR) print name }'
 }
 
 # All names, starting from the current one.
