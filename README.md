@@ -9,12 +9,11 @@ the colors, the font and the wallpaper, live.
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
 
-Then open kitty. Where storage is limited, like a 42 cluster, use
-`install.sh --small`: it skips Node and the web and Python language servers.
+Then open kitty. It needs no `sudo` when the programs below are already there.
 
 Every tool is downloaded into `~/.local` at a fixed version and checked against
 its checksum, so it does not matter what the distro ships. `sudo` is only used
-if git, curl, tar, xz, unzip, zsh, gcc or make is missing. Old configs are moved to
+if git, curl, tar, xz, unzip, zsh or gcc is missing. Old configs are moved to
 `~/.local/state/dots/backup`.
 
 Needs x86_64 and glibc, so not Alpine or NixOS.
@@ -47,12 +46,11 @@ Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 Wallpapers work on GNOME, KDE, sway, Hyprland (with swww or awww), and anywhere
 else that has `feh`.
 
-## 42
+## nvim
 
-- `norminette`, `c_formatter_42`, `flake8` and `mypy` are installed.
-- In nvim, F1 adds the 42 header, and C files are formatted for the norm on save.
-- If your 42 login is not your Linux username, add `export LOGIN_42=login` to
-  `~/.zshrc.local`.
+Set up for Python: `ty` completes and checks types, `ruff` finds mistakes and
+formats on save. Colors for another language are installed the first time you
+open a file of it.
 
 ## Changing things
 

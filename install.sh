@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Sets up the whole terminal for the current user, on any x86_64 Linux distro.
 #   ./install.sh          install or update
-#   ./install.sh --small  same, without Node, web and Python language servers
-#   ./install.sh --full   go back from --small
 #   ./install.sh --undo   remove the links and put the old configs back
 set -euo pipefail
 
@@ -44,7 +42,7 @@ has() { command -v "$1" >/dev/null 2>&1; }
 # The only things that must come from the distro.
 system_packages() {
     local cmd missing=() install
-    for cmd in git curl tar xz zsh unzip gcc make; do
+    for cmd in git curl tar xz zsh unzip gcc; do
         has "$cmd" || missing+=("$cmd")
     done
     [[ ${#missing[@]} -eq 0 ]] && return
@@ -116,27 +114,6 @@ link_program() {
     ln -sfn "$1" "$link"
 }
 
-# The 42 and Python tools. uv brings its own Python, so the distro's is not used.
-install_python_tools() {
-    local package programs program
-    say "Installing the 42 and Python tools"
-    export UV_TOOL_DIR=$opt/python-tools UV_TOOL_BIN_DIR=$opt/python-bin
-    export UV_PYTHON_INSTALL_DIR=$opt/python UV_PYTHON_PREFERENCE=only-managed
-    export UV_PYTHON_DOWNLOADS=automatic # Fedora turns this off in /etc/uv/uv.toml
-    while read -r package programs; do
-        if [[ $package == basedpyright* && -f $state/small ]]; then continue; fi
-        "$bin/uv" tool install -q --python 3.13 "$package" || die "could not install $package"
-        for program in $programs; do link_program "$UV_TOOL_BIN_DIR/$program"; done
-    done <<EOF
-norminette==3.3.60 norminette
-c-formatter-42==0.2.8 c_formatter_42
-flake8==7.5.0 flake8
-mypy==2.5.0 mypy
-ruff==0.17.8 ruff
-basedpyright==1.40.3 basedpyright basedpyright-langserver
-EOF
-}
-
 install_tools() {
     local name version sha url programs pid pids=()
     say "Installing tools in $opt"
@@ -144,7 +121,6 @@ install_tools() {
     rm -rf "$opt"/.tmp.*
     while IFS='|' read -r name version sha url programs; do
         [[ $name == '#'* ]] && continue
-        [[ $name == node && -f $state/small ]] && continue
         install_tool "$name" "$version" "$sha" "$url" "$programs" &
         pids+=($!)
     done < "$repo/tools.txt"
@@ -186,10 +162,10 @@ clean_up() {
     for path in "$opt"/*-[0-9]*; do
         name=${path##*/}
         name=${name%-*}
-        if ! grep -q "^$name|" "$repo/tools.txt" || [[ $name == node && -f $state/small ]]; then
-            rm -rf "$path"
-        fi
+        grep -q "^$name|" "$repo/tools.txt" || rm -rf "$path"
     done
+    rm -rf "$opt"/python*
+    rm -f "$state/small"
     # Links that now point to nothing.
     find "$bin" -maxdepth 1 -xtype l -lname "$opt/*" -delete
     find "$HOME/.config" -maxdepth 3 -xtype l -lname "$repo/*" -delete
@@ -228,20 +204,8 @@ install_shell_and_nvim_plugins() {
 
     commit=$(sed -n 's/.*"lazy.nvim".*"commit": "\([0-9a-f]*\)".*/\1/p' "$repo/config/nvim/lazy-lock.json")
     clone_at https://github.com/folke/lazy.nvim "$commit" "$HOME/.local/share/nvim/lazy/lazy.nvim"
-    nvim --headless "+Lazy! restore" +qa >/dev/null 2>&1 ||
+    nvim --headless "+Lazy! restore" "+Lazy! clean" +qa >/dev/null 2>&1 ||
         echo "    nvim plugins will finish on first start"
-
-    say "Installing nvim language servers"
-    nvim --headless +MasonToolsInstallSync +qa! >/dev/null 2>&1 ||
-        echo "    language servers will finish on first start"
-
-    say "Building nvim language parsers"
-    # Wait until no new parser has appeared for 40 seconds.
-    nvim --headless "+lua local seen, since = -1, vim.uv.now(); vim.wait(300000, function()
-        local count = #vim.fn.glob(vim.fn.stdpath('data') .. '/site/parser/*.so', true, true)
-        if count ~= seen then seen, since = count, vim.uv.now() end
-        return vim.uv.now() - since > 40000
-    end, 500)" +qa! >/dev/null 2>&1 || true
 }
 
 # Existing files are moved to a backup folder, never deleted.
@@ -304,8 +268,6 @@ undo() {
 
 case ${1:-} in
     '') ;;
-    --small) mkdir -p "$state" && touch "$state/small" ;;
-    --full) rm -f "$state/small" ;;
     --undo) undo; exit ;;
     *) die "unknown option: $1" ;;
 esac
@@ -313,7 +275,6 @@ esac
 system_packages
 export PATH=$bin:$PATH
 install_tools
-install_python_tools
 install_fonts
 install_tmux_plugins
 link_configs
