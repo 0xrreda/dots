@@ -21,6 +21,8 @@ From Devis99:
 - `kintsugi`: all of them, from
   [Kintsugi](https://github.com/Devis99/omarchy-kintsugi-theme), where the author
   made them with Codex image generation
+- `pequod`: all of them, from
+  [Pequod](https://github.com/Devis99/omarchy-pequod-theme), made the same way
 
 The [README](../README.md#credits) credits the paintings and photos.
 

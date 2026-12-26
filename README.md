@@ -40,6 +40,7 @@ when the theme changes, and each theme remembers its last wallpaper.
 | `kintsugi` | indigo ink, mended with gold and blue | Japanese prints of broken bowls |
 | `navigator` | parchment, brass and sea | old maps, ships and icy seas |
 | `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
+| `pequod` | violet ink, bone and lamp light | the white whale and the ship that hunts it |
 
 Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 
@@ -113,10 +114,11 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
 [tokyonight.nvim](https://github.com/folke/tokyonight.nvim).
 
 - Palettes: OldWorld by dgox16, [Kintsugi](https://github.com/Devis99/omarchy-kintsugi-theme)
-  by Devis99, and C B R P N K D, Dune and The Navigator, adapted from
+  and [Pequod](https://github.com/Devis99/omarchy-pequod-theme) by Devis99, and
+  C B R P N K D, Dune and The Navigator, adapted from
   [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator is
   based on Lost Century by [surrealember](https://lospec.com/surrealember).
-- Twenty-two wallpapers come from OldJobobo and Devis99 too:
+- Thirty wallpapers come from OldJobobo and Devis99 too:
   [which ones, and their license](wallpapers/LICENSE.md) (MIT).
 - The first three `navigator` wallpapers belong to
   [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which

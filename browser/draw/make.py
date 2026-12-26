@@ -27,6 +27,7 @@ THEMES = {
     'kintsugi': ('Kintsugi', (256, 8, 38)),
     'navigator': ('Navigator', (256, 21, 45)),
     'oldworld': ('Old World', (256, 10, 48)),
+    'pequod': ('Pequod', (253, -9, 49)),
 }
 # Rows of the wide drawing: the text of the tabs, the line under the open tab, and
 # where the ground has faded out. The tabs of Helium end below the line, Brave's
