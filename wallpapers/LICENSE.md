@@ -7,6 +7,10 @@ From [OldJobobo's Omarchy themes](https://github.com/OldJobobo):
 - `dune`: `sun-stair`, `second-of-night`, `interval` and `face-of-brass`, from
   [Occultation](https://github.com/OldJobobo/omarchy-occultation-theme), where
   the author made them with OpenAI ImageGen
+- `navigator`: `star-pool`, from
+  [Tidekeep](https://github.com/OldJobobo/omarchy-tidekeep-theme), and
+  `forest-schooner`, from
+  [Moss Hollow](https://github.com/OldJobobo/omarchy-moss-hollow-theme)
 - `oldworld`: `far-bank`, from
   [Moonfang](https://github.com/OldJobobo/omarchy-moonfang-theme), and
   `seven-candles`, `frayed-bond` and `daylight-beyond`, from

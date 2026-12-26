@@ -38,14 +38,14 @@ when the theme changes, and each theme remembers its last wallpaper.
 | `dune` | spice, sand and blue eyes | dunes on Mars, old paintings and desert sci-fi |
 | `edgerunners` | mint, jacket yellow and pink, at night | David, Lucy and Night City |
 | `kintsugi` | indigo ink, mended with gold and blue | Japanese prints of broken bowls |
-| `navigator` | parchment, brass and sea | old maps of the world |
+| `navigator` | parchment, brass and sea | old maps, ships and icy seas |
 | `oldworld` | calm, dusty colors | old paintings, and dark scenes from horror stories |
 
 Fonts: `comic-shanns`, `departure`, `hurmit`, `monofur` and `shure-tech`.
 
-- **Wallpapers** are in `wallpapers/THEME/`. Add or delete pictures there. The
-  ones of `navigator` are downloaded by `install.sh`: to drop one for good, also
-  delete its line in `wallpapers.txt`.
+- **Wallpapers** are in `wallpapers/THEME/`. Add or delete pictures there. Some
+  are downloaded by `install.sh`: to drop one of those for good, also delete its
+  line in `wallpapers.txt`.
 - **New theme**: copy a file in `themes/` and change its colors. The files in
   `templates/` say where each color goes.
 - **New font**: add it to `fonts.txt`, then run `./install.sh`.
@@ -116,9 +116,9 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
   by Devis99, and C B R P N K D, Dune and The Navigator, adapted from
   [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator is
   based on Lost Century by [surrealember](https://lospec.com/surrealember).
-- Twenty wallpapers come from OldJobobo and Devis99 too:
+- Twenty-two wallpapers come from OldJobobo and Devis99 too:
   [which ones, and their license](wallpapers/LICENSE.md) (MIT).
-- The `navigator` wallpapers belong to
+- The first three `navigator` wallpapers belong to
   [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which
   has no license. So they are not in this repo: `install.sh` downloads them from
   there.
@@ -138,6 +138,15 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
   - [`giant-sphere`](https://commons.wikimedia.org/wiki/File:A_Newton_-_%C3%A9l%C3%A9vation_perspective_-_projet_n%C2%B0_14_-_planche_n%C2%B0_6_-_dessin_-_Boull%C3%A9e_(sig.)_-_btv1b531645749.jpg) by Boullée
   - [`lion-and-sun`](https://commons.wikimedia.org/wiki/File:G%C3%A9r%C3%B4me,_Jean-L%C3%A9on;_The_Two_Majesties_(Les_Deux_Majest%C3%A9s);_1883.jpg) by Gérôme
   - [`red-sunset`](https://commons.wikimedia.org/wiki/File:Red_Sunset_on_the_Dnieper_MET_DT2557.jpg) by Kuindzhi
+- So are these, all in `navigator`, cropped and some of them cleaned or recolored:
+  - [`iceland`](https://commons.wikimedia.org/wiki/File:1591_map_of_Iceland_by_Abraham_Ortelius.jpg) and [`magellans-ship`](https://commons.wikimedia.org/wiki/File:Abraham_Ortelius_-_Maris_Pacifici_(c_1589).jpg) by Ortelius
+  - [`eight-bells`](https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_Eight_Bells,_1887_(NGA).jpg) by Homer
+  - [`north-pole`](https://commons.wikimedia.org/wiki/File:Septentrionalium_terrarum_descriptio_11-c.170-1595-r.png) by Mercator
+  - [`caught-in-ice`](https://commons.wikimedia.org/wiki/File:Aurora_Borealis_by_Frederic_Edwin_Church.jpg) and [`icebergs`](https://commons.wikimedia.org/wiki/File:The_Icebergs_(Frederic_Edwin_Church),_1861_(color).jpg) by Church
+  - [`taira-ghosts`](https://commons.wikimedia.org/wiki/File:MET_DP149159.jpg) by Kuniyoshi
+  - [`nocturne`](https://commons.wikimedia.org/wiki/File:James_McNeill_Whistler_-_Nocturne-_Blue_and_Gold--Southampton_Water_-_Google_Art_Project.jpg) by Whistler
+  - [`northern-seas`](https://commons.wikimedia.org/wiki/File:Carta_Marina.jpeg) by Olaus Magnus
+  - [`inner-earth`](https://commons.wikimedia.org/wiki/File:Mundus_subterraneus_-_in_XII_libros_digestus_-_DPLA_-_989600aa8c1f9e58bcb4bf50ed650434_(page_46).jpg) by Kircher
 - `star-laser` is a photo by [ESO](https://www.eso.org/public/images/dsc_2983-final/)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cropped and with a
   little more contrast and color.
