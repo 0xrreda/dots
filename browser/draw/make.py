@@ -164,6 +164,8 @@ def build(id):
     }
     text = re.sub(r'\[\s+(-?\d+),\s+(-?\d+),\s+(-?\d+)\s+\]', r'[\1, \2, \3]', json.dumps(manifest, indent=2))
     (to / 'manifest.json').write_text(text + '\n')
+    for cache in to.glob('*.pak'):      # with it, the browser would keep showing the old pictures
+        cache.unlink()
     print(to)
 
 

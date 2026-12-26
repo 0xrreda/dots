@@ -127,39 +127,78 @@ def boat(a, x, y, s=1, flip=1):
     a.path(f'M{q((-5, 4))}h{n(7 * s)}M{q((-3, 6))}h{n(8 * s)}M{q((0, 8))}h{n(4 * s)}', stroke='#f7ecd0', sw=n(.8 * s), op=.4)
 
 
-def torii(a, x, y, s=1):
-    q = lambda *v: ' '.join(f'{n(x + px * s)} {n(y + py * s)}' for px, py in v)
-    a.path(f'M{q((-4.6, 2))}V{n(y + 10 * s)}M{q((4.6, 2))}V{n(y + 10 * s)}', stroke='#dd6a40', sw=n(1.5 * s), op=.4, extra=f" stroke-dasharray='{n(1.4 * s)} {n(1.1 * s)}'")
-    a.path(f'M{q((-6.2, 0))}L{q((-5.4, -14))}h{n(1.7 * s)}L{q((-4.2, 0))}zM{q((4.2, 0))}L{q((3.7, -14))}h{n(1.7 * s)}L{q((6.2, 0))}zM{q((-8, -10.6))}h{n(16 * s)}v{n(1.5 * s)}h{n(-16 * s)}zM{q((-.7, -14))}h{n(1.4 * s)}v{n(4 * s)}h{n(-1.4 * s)}z', '#d15a33')
-    a.path(f'M{q((4.9, 0))}L{q((4.4, -14))}h{n(s)}L{q((6.2, 0))}zM{q((-4.9, 0))}L{q((-4.7, -14))}h{n(s)}L{q((-4.2, 0))}z', '#ffa873', op=.9)
-    a.path(f'M{q((-10.6, -17.4))}Q{q((0, -14.8), (10.6, -17.4))}L{q((9.4, -14.2))}Q{q((0, -12.4), (-9.4, -14.2))}z', '#d15a33')
-    a.path(f'M{q((-10.8, -18))}Q{q((0, -15.2), (10.8, -18))}L{q((10.2, -16.6))}Q{q((0, -14), (-10.2, -16.6))}z', INK)
-    a.path(f'M{q((-6.4, -1))}h{n(2.4 * s)}v{n(1.6 * s)}h{n(-2.4 * s)}zM{q((4, -1))}h{n(2.4 * s)}v{n(1.6 * s)}h{n(-2.4 * s)}z', INK)
+def bridge(a, x0, y0, x1, y1, rise, s=1):
+    """A red garden bridge from one shore to the other."""
+    def at(u, up=0):
+        return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - rise * 4 * u * (1 - u) - up * s
+    arch = lambda up: poly([at(i / 16, up) for i in range(17)], False)
+    legs = [at(u) for u in (.2, .46, .72)]
+    low = max(y0, y1) + 1.4 * s
+    a.path(''.join(f'M{n(x)} {n(low + s)}V{n(low + 6 * s)}' for x, _ in legs), stroke='#dd6a40', sw=n(1.3 * s), op=.4, extra=f" stroke-dasharray='{n(1.4 * s)} {n(1.1 * s)}'")
+    a.path(''.join(f'M{n(x)} {n(y)}V{n(low)}' for x, y in legs), stroke='#8f3a26', sw=n(1.1 * s))
+    a.path(arch(-.9), stroke=INK, sw=n(1.1 * s))
+    a.path(arch(0), stroke='#d15a33', sw=n(1.5 * s))
+    a.path(arch(2), stroke='#d15a33', sw=n(.55 * s))
+    a.path(''.join(f'M{n(x)} {n(y)}v{n(-4.2 * s)}' for x, y in (at(i / 8) for i in range(9))), stroke='#d15a33', sw=n(.9 * s))
+    a.path(arch(3.7), stroke='#d15a33', sw=n(.9 * s))
+    a.path(arch(4.1) + arch(.6), stroke='#ffa873', sw=n(.4 * s), op=.9)
 
 
-def pagoda(a, cx, base, s=1, floors=5):
+def islet(a, x, y, s=1):
+    """A rock with a pine on it."""
+    P = lambda *v: poly([(x + px * s, y + py * s) for px, py in v])
+    with a.zoom(.3 * s, 288, 53, x - 288 - .6 * s, y - 53 - 5.6 * s):
+        pine(a)
+    a.path(P((-12, 1), (-10.4, -2.2), (-7, -3), (-5, -6.4), (-1.6, -7.4), (1.8, -6.2), (3.4, -3.4), (6.6, -3.8), (9.4, -1.6), (11, 1), (4, 2.4), (-6, 2.4)), '#141a45')
+    a.path(P((-10.4, -2.2), (-7, -3), (-5, -6.4), (-1.6, -7.4), (-3, -3.6), (-6, -.6), (-10.8, .4)) + P((3.4, -3.4), (6.6, -3.8), (5.6, -1.4), (3, -.2)), '#56649f', op=.85)
+    a.path(''.join(f'M{n(x + dx * s)} {n(y + dy * s)}q{n(w * .25 * s)} {n(-1.2 * s)} {n(w * .5 * s)} 0t{n(w * .5 * s)} 0' for dx, dy, w in ((-14, 1.6, 13), (-1, 2.4, 14), (-9, 4, 12))), stroke=CREAM, sw=n(.9 * s), op=.75, extra=ROUND)
+
+
+def keep(a, cx, base, s=1):
+    """The white keep of a castle on its stone foot, with a golden fish on each end of the roof."""
     q = lambda *v: ' '.join(f'{n(cx + px * s)} {n(base + py * s)}' for px, py in v)
-    yb, body, roof, lit, win, eave, post = 0, '', '', '', '', '', ''
-    for i in range(floors):
-        hw, h = 13.6 - 1.45 * i, 6.7 - .3 * i
-        bw, t = hw * .56, yb - h
-        body += f'M{q((-bw, yb))}V{n(base + t * s)}H{n(cx + bw * s)}V{n(base + yb * s)}z'
-        post += ''.join(f'M{q((bw * f, yb))}V{n(base + t * s)}' for f in (-.96, -.36, .36, .96))
-        for f in ((-.2, .2, -.66, .66) if i < 3 else (-.2, .2)):
-            win += f'M{q((bw * f, yb - 1.2))}V{n(base + (t + 2.2) * s)}'
-        e, r = t + 1, 3.2
-        roof += f'M{q((-hw, e - 1.5))}Q{q((-hw * .86, e + .1), (-hw * .62, e + .2))}H{n(cx + hw * .62 * s)}Q{q((hw * .86, e + .1), (hw, e - 1.5))}Q{q((hw * .66, e - 1.7), (hw * .45, e - r - .6))}H{n(cx - hw * .45 * s)}Q{q((-hw * .66, e - 1.7), (-hw, e - 1.5))}z'
-        lit += f'M{q((-hw, e - 1.5))}Q{q((-hw * .66, e - 1.7), (-hw * .45, e - r - .6))}H{n(cx - hw * .1 * s)}'
-        eave += f'M{q((-hw * .62, e + .3))}H{n(cx + hw * .62 * s)}'
-        yb = e - r - .4
-    a.path(body, '#3a2647')
-    a.path(post, stroke='#b34f30', sw=n(.8 * s))
-    a.path(win, stroke='#ffd48d', sw=n(1.25 * s))
+    X, Y = (lambda v: n(cx + v * s)), (lambda v: n(base + v * s))
+    a.path(f'M{q((-19, 1.4))}Q{q((-14.8, -3), (-13.8, -8))}H{X(13.8)}Q{q((14.8, -3), (19, 1.4))}z', '#55619f')
+    a.path(f'M{q((3, 1.4))}V{Y(-8)}H{X(13.8)}Q{q((14.8, -3), (19, 1.4))}z', '#363f82')
+    d = ''
+    for i, y in enumerate((-6, -4, -2, 0)):
+        w = 14 + 1.3 * i
+        d += f'M{q((-w, y))}H{X(w)}' + ''.join(f'M{q((x + 1.7 * (i % 2), y))}v{n(-2 * s)}' for x in range(-13, 14, 4))
+    a.path(d, stroke='#1d2559', sw=n(.45 * s), op=.75)
+    wall = shade = wood = win = roof = lit = eave = ''
+    # half the width of a storey, its floor and its top, how far the roof stands out, its height and half its ridge
+    for hw, y0, y1, out, h, r in ((12.4, -8, -15, 4, 4.4, 9.4), (9.2, -18, -24, 3.8, 4.2, 6.4), (6.2, -27, -32, 4, 5.4, 5.2)):
+        wall += f'M{q((-hw, y0))}V{Y(y1)}H{X(hw)}V{Y(y0)}z'
+        shade += f'M{q((hw * .3, y0))}V{Y(y1)}H{X(hw)}V{Y(y0)}z'
+        wood += f'M{q((-hw, y0))}V{Y(y0 - 1.9)}H{X(hw)}V{Y(y0)}z'
+        k = int(hw / 2)
+        win += ''.join(f'M{q(((i - (k - 1) / 2) * hw * 1.8 / k, y0 - 2.7))}v{n(-1.8 * s)}' for i in range(k))
+        e, w = y1 + .8, hw + out
+        roof += f'M{q((-w, e - 1.7))}Q{q((-w * .84, e), (-w * .64, e + .2))}H{X(w * .64)}Q{q((w * .84, e), (w, e - 1.7))}Q{q((w * .76, e - 1.9), (r, e - h))}H{X(-r)}Q{q((-w * .76, e - 1.9), (-w, e - 1.7))}z'
+        lit += f'M{q((-w, e - 1.7))}Q{q((-w * .76, e - 1.9), (-r, e - h))}H{X(r)}'
+        eave += f'M{q((-w * .66, e + .35))}H{X(w * .66)}'
+    a.path(wall, '#efe4d6')
+    a.path(shade, '#aeaad2')
+    a.path(wood, '#2c2552')
+    a.path(win, stroke='#ffb65c', sw=n(1.3 * s))
     a.path(roof, '#27316f')
     a.path(eave, stroke='#e58a55', sw=n(.6 * s), op=.9)
-    a.path(lit, stroke='#e6c98c', sw=n(.8 * s), extra=ROUND)
-    a.path(f'M{q((0, yb))}V{n(base + (yb - 7.4) * s)}', stroke='#d9ac5c', sw=n(s))
-    a.path(''.join(f'M{q((-w, yb - y))}h{n(2 * w * s)}' for y, w in ((1, 1.9), (2.5, 1.5), (4, 1.2))), stroke='#d9ac5c', sw=n(.7 * s))
+    a.path(lit, stroke='#e6c98c', sw=n(.7 * s), extra=ROUND)
+    side = lambda x, w, y, h: f'M{q((x - w, y))}Q{q((x - w * .42, y - h * .36), (x, y - h))}Q{q((x + w * .42, y - h * .36), (x + w, y))}'
+    curl = lambda x, w, y, h: f'M{q((x - w, y))}C{q((x - w * .45, y), (x - w * .5, y - h), (x, y - h))}C{q((x + w * .5, y - h), (x + w * .45, y), (x + w, y))}'
+    a.path(side(0, 8, -14.2, 6.6) + 'z', '#27316f')         # a gable in each of the lower roofs
+    a.path(side(0, 5, -14.2, 4.2) + 'z', '#efe4d6')
+    a.path(side(0, 8, -14.2, 6.6), stroke='#e6c98c', sw=n(.7 * s), extra=ROUND)
+    a.path(curl(0, 6.6, -23.2, 3.6) + 'z', '#efe4d6')
+    a.path(curl(0, 6.6, -23.2, 3.6), stroke='#27316f', sw=n(1.7 * s), extra=ROUND)
+    a.path(curl(0, 6.6, -24, 3.6), stroke='#e6c98c', sw=n(.6 * s), extra=ROUND)
+    for f in (-1, 1):
+        g = lambda *v, f=f: q(*((f * (4.7 + px), -36.6 + py) for px, py in v))
+        a.path(f'M{g((-1.4, .2))}Q{g((-.4, -.3), (-.3, -1.5))}L{g((-.7, -2.9), (.3, -2.4), (1.3, -3.1))}Q{g((.6, -2), (.8, -1.2))}Q{g((1, -.2), (.2, .2))}z', '#e8bd62')
+    a.path(f'M{q((-7.6, 1.4))}V{Y(-4.4)}H{X(-1)}V{Y(1.4)}z', INK)       # the gate, open
+    a.path(f'M{q((-6.4, 1.4))}V{Y(-3)}H{X(-2.2)}V{Y(1.4)}z', '#ffc06e')
+    a.path(f'M{q((-10, -4))}Q{q((-8.2, -4.4), (-7, -6.2))}H{X(-1.6)}Q{q((-.4, -4.4), (1.4, -4))}z', INK)
+    a.path(f'M{q((-10, -4))}Q{q((-8.2, -4.4), (-7, -6.2))}H{X(-1.6)}', stroke='#e6c98c', sw=n(.5 * s), extra=ROUND)
 
 
 def pine(a):
@@ -185,7 +224,7 @@ def pine(a):
     a.path(hl, stroke='#8fae9a', sw=.8, op=.9)
 
 
-def temple_hill(a, foot=88, end=((352, 46.6), (380, 46), (380, 200))):
+def castle_hill(a, foot=88, end=((352, 46.6), (380, 46), (380, 200))):
     P = lambda *p: poly(p)
     a.path(P((240, 70), (249, 65), (257, 63.4), (262, 59), (268, 57.6), (273, 53.4), (283, 51.6), (296, 49.4), (312, 48.4), (334, 48.4), *end, (232, foot)), '#141a45')
     a.path(P((249, 65), (257, 63.4), (262, 59), (268, 57.6), (273, 53.4), (283, 51.6), (278, 56), (271, 60.4), (266, 64), (258, 67), (246, 69)), '#56649f', op=.85)
@@ -197,16 +236,17 @@ def temple_hill(a, foot=88, end=((352, 46.6), (380, 46), (380, 200))):
         if not (284 < x < 322 and y < 66) and x < end[-1][0] - 40 + (y < 60) * 20:
             d += f'M{n(x)} {n(y)}q1 -2 2.4 -2.4'
     a.path(d, stroke='#3d4a92', sw=.8, op=.9)
-    for x, y in ((302.6, 56.4), (282.4, 61.8), (323.6, 52.6)):
-        a.circle(x, y - 4.2, 5, 'url(#t)')
-        a.path(P((x - .7, y), (x - .7, y - 3), (x - 1.6, y - 3), (x - 1.6, y - 5.4), (x - 2.4, y - 5.4), (x, y - 7.6), (x + 2.4, y - 5.4), (x + 1.6, y - 5.4), (x + 1.6, y - 3), (x + .7, y - 3), (x + .7, y)), '#8d95c4')
-        a.path(f'M{x} {n(y - 3.2)}v-2', stroke='#ffe0a0', sw=1.5)
     a.path(''.join(f'M{x} {y}q{n(w * .25)} -1.5 {n(w * .5)} 0t{n(w * .5)} 0' for x, y, w in ((238, 70.4, 12), (248, 66.6, 10), (262, 62.6, 7), (244, 73.4, 18), (236, 77.4, 12), (232, 81.6, 9), (237, 86, 14))), stroke=CREAM, sw=1, op=.75, extra=ROUND)
     a.path('M347 50Q346 42 349 34M346.4 44Q342 40 340 35', stroke=INK, sw=1.8)
     for cx, cy, k, sx, sy, c, lo, hi, sd in ((345.6, 32.6, 44, 5.2, 4.4, '#c9785c', 1, 1.9, 3), (344.6, 31.4, 46, 5, 4, '#f0b898', .8, 1.5, 4), (343.6, 30.2, 32, 4.8, 3.4, '#fde3cd', .5, 1, 5)):
         a.path(puffs(random.Random(sd), cx, cy, k, sx, sy, lo, hi), c)
-    pagoda(a, 317, 49, 1)
-    a.path(puffs(random.Random(11), 300, 48.6, 12, 5, 1.2, 1.3, 2.6) + puffs(random.Random(12), 332, 48.6, 14, 6, 1.3, 1.3, 2.8), INK)
+    keep(a, 319.4, 48.6, .94)
+    a.path(puffs(random.Random(11), 299, 48.6, 12, 4, 1.2, 1.5, 2.6) + puffs(random.Random(12), 332, 48.6, 14, 6, 1.3, 1.3, 2.8), INK)
+    for x, y in ((302.6, 56.4), (282.4, 61.8), (326.4, 53.4)):
+        a.circle(x, y - 5, 5, 'url(#t)')
+        a.path(f'M{x} {y}V{n(y - 4)}', stroke='#4a2f3a', sw=1)
+        a.path(P((x - 1.5, y - 3.2), (x + 1.5, y - 3.2), (x + 1.8, y - 6.6), (x - 1.8, y - 6.6)), '#ffd48d')
+        a.path(P((x - 2.5, y - 6.4), (x + 2.5, y - 6.4), (x + 1.2, y - 7.6), (x - 1.2, y - 7.6)) + P((x - 1.8, y - 2.7), (x + 1.8, y - 2.7), (x + 1.8, y - 3.4), (x - 1.8, y - 3.4)), '#4a2f3a')
     pine(a)
 
 
@@ -311,7 +351,7 @@ def page():
     ripple(a, R, x0, x1, 150, '#93a4ec', .42, .8, 57, 106, grow=.32)
     ripple(a, R, x0, x1, 40, '#f0c9a4', .4, .7, 56, 61)
     ripple(a, R, 196, 300, 54, '#fff0c9', .85, .9, 56.6, 82, 236, 13, .3)
-    boat(a, 158, 57.8, .7)
+    boat(a, 152, 57.8, .7)
     boat(a, 118, 63, 1.15)
     kumo(a, 60, 44, 30, s=1.1)
     kumo(a, 148, 47, 24, s=.9)
@@ -319,12 +359,13 @@ def page():
     crane(a, 44, -15, 1.2)
     crane(a, 80, -20, 1)
     with a.zoom(1.34, 351, 92):
-        temple_hill(a, 106)
+        castle_hill(a, 106)
     kumo(a, 218, 45, 26, s=1.05)
-    torii(a, 190, 74, 1.5)
+    islet(a, 168, 74, 1)
+    bridge(a, 176, 72, 206, 71, 6, 1.3)
     wave(a, -52, 16, .66, y1)
     boat(a, 146, 88, 1.7, -1)
-    petals(a, random.Random(77), 64, x0, x1, -70, 98, 1.6, lambda x, y: far(x, y) or (92 < x < 212 and -20 < y < 30))
+    petals(a, random.Random(77), 64, x0, x1, -70, 98, 1.6, lambda x, y: far(x, y) or (92 < x < 212 and -20 < y < 30) or (284 < x < 330 and -22 < y < 36))
     a.lin('fy', [(0, '#151a3d', 0), (1, '#151a3d', .85)])
     a.path(box(x0, 88, x1, y1), 'url(#fy)')
     return a.svg(1920, 1080, '-49 -118 400 225')
@@ -375,10 +416,10 @@ def strip():
         crane(a, x, y, s)
     with a.zoom(.62, 1712, 52):
         a.add("<g transform='translate(1430 4)'>")
-        temple_hill(a, 110, ((350, 49), (364, 54), (378, 62), (396, 80), (410, 110)))
+        castle_hill(a, 110, ((350, 49), (364, 54), (378, 62), (396, 80), (410, 110)))
         a.add('</g>')
-    torii(a, 1650, 54, .92)
-    torii(a, 1160, 52.6, .7)
+    islet(a, 1648, 53, .7)
+    islet(a, 1160, 52, .7)
     wave(a, 770, 21, .32, 110)
     wave(a, 1290, 32, .2, 110)
     petals(a, R, 90, 0, W, 18, 66, 1.4, far)

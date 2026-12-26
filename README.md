@@ -4,7 +4,7 @@ My terminal, the same on every Linux distro: kitty, zsh, tmux, nvim, starship,
 fzf, lazygit, btop, yazi, bat, eza, ripgrep and zoxide. One command changes
 the colors, the font and the wallpaper, live. The [browser](#browser) follows.
 
-![The six themes, each with two of its wallpapers](preview.jpg)
+![The seven themes, each with two of its wallpapers](preview.jpg)
 
     git clone https://github.com/0xrreda/dots.git ~/dots
     ~/dots/install.sh
@@ -60,7 +60,7 @@ else that has `feh`.
 
 ## Browser
 
-![The six themes in the browser](browser/preview.jpg)
+![The seven themes in the browser](browser/preview.jpg)
 
 Every theme also has a drawn scene for Brave and Helium. Tell the browser once where
 to find it:
@@ -118,9 +118,9 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
   C B R P N K D, Dune and The Navigator, adapted from
   [OldJobobo's Omarchy themes](https://github.com/OldJobobo). The Navigator is
   based on Lost Century by [surrealember](https://lospec.com/surrealember).
-- Thirty wallpapers come from OldJobobo and Devis99 too:
+- Thirty wallpapers come from OldJobobo, Devis99 and Christoffer Hallas:
   [which ones, and their license](wallpapers/LICENSE.md) (MIT).
-- The first three `navigator` wallpapers belong to
+- `great-circle` and `cyrillic-time` in `navigator` belong to
   [The Navigator](https://github.com/OldJobobo/omarchy-the-navigator-theme), which
   has no license. So they are not in this repo: `install.sh` downloads them from
   there.
@@ -134,21 +134,20 @@ The tmux status bar is [tokyo-night-tmux](https://github.com/janoamaral/tokyo-ni
   cropped and tinted: Heade, Church, Inness and Ruisdael, in the order of the
   files.
 - These old works are in the public domain, cropped and most of them recolored:
-  - [`isle-of-the-dead`](https://commons.wikimedia.org/wiki/File:Arnold_B%C3%B6cklin_-_Die_Toteninsel_III_(Alte_Nationalgalerie,_Berlin).jpg) by Böcklin
+  - [`north-cape`](https://www.metmuseum.org/art/collection/search/441379) by Balke
+  - [`prison-lanterns`](https://www.clevelandart.org/art/1941.26.14) by Piranesi
   - [`ninth-wave`](https://commons.wikimedia.org/wiki/File:Hovhannes_Aivazovsky_-_The_Ninth_Wave_-_Google_Art_Project.jpg) by Aivazovsky
   - [`golden-castle`](https://commons.wikimedia.org/wiki/File:Theodor_Kittelsen_-_Far,_far_away_Soria_Moria_Palace_shimmered_like_Gold_-_Google_Art_Project.jpg) by Kittelsen
   - [`giant-sphere`](https://commons.wikimedia.org/wiki/File:A_Newton_-_%C3%A9l%C3%A9vation_perspective_-_projet_n%C2%B0_14_-_planche_n%C2%B0_6_-_dessin_-_Boull%C3%A9e_(sig.)_-_btv1b531645749.jpg) by Boullée
   - [`lion-and-sun`](https://commons.wikimedia.org/wiki/File:G%C3%A9r%C3%B4me,_Jean-L%C3%A9on;_The_Two_Majesties_(Les_Deux_Majest%C3%A9s);_1883.jpg) by Gérôme
   - [`red-sunset`](https://commons.wikimedia.org/wiki/File:Red_Sunset_on_the_Dnieper_MET_DT2557.jpg) by Kuindzhi
 - So are these, all in `navigator`, cropped and some of them cleaned or recolored:
-  - [`iceland`](https://commons.wikimedia.org/wiki/File:1591_map_of_Iceland_by_Abraham_Ortelius.jpg) and [`magellans-ship`](https://commons.wikimedia.org/wiki/File:Abraham_Ortelius_-_Maris_Pacifici_(c_1589).jpg) by Ortelius
+  - [`bells-and-monsters`](https://id.rijksmuseum.nl/200195267) by Collaert, after Stradanus
   - [`eight-bells`](https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_Eight_Bells,_1887_(NGA).jpg) by Homer
+  - [`whaler`](https://www.metmuseum.org/art/collection/search/13452) by Bradford
   - [`north-pole`](https://commons.wikimedia.org/wiki/File:Septentrionalium_terrarum_descriptio_11-c.170-1595-r.png) by Mercator
   - [`caught-in-ice`](https://commons.wikimedia.org/wiki/File:Aurora_Borealis_by_Frederic_Edwin_Church.jpg) and [`icebergs`](https://commons.wikimedia.org/wiki/File:The_Icebergs_(Frederic_Edwin_Church),_1861_(color).jpg) by Church
-  - [`taira-ghosts`](https://commons.wikimedia.org/wiki/File:MET_DP149159.jpg) by Kuniyoshi
   - [`nocturne`](https://commons.wikimedia.org/wiki/File:James_McNeill_Whistler_-_Nocturne-_Blue_and_Gold--Southampton_Water_-_Google_Art_Project.jpg) by Whistler
-  - [`northern-seas`](https://commons.wikimedia.org/wiki/File:Carta_Marina.jpeg) by Olaus Magnus
-  - [`inner-earth`](https://commons.wikimedia.org/wiki/File:Mundus_subterraneus_-_in_XII_libros_digestus_-_DPLA_-_989600aa8c1f9e58bcb4bf50ed650434_(page_46).jpg) by Kircher
 - `star-laser` is a photo by [ESO](https://www.eso.org/public/images/dsc_2983-final/)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cropped and with a
   little more contrast and color.

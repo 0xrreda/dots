@@ -188,17 +188,30 @@ class Town:
             a.path(S[k], stroke=c, sw=1.3, op=.9)
         self.clear()
 
-    def cathedral(self, cx, y=42):
-        S, d = self.S, y - 42
-        for s in (-1, 1):
-            x = cx + s * 7.5
-            S['wall'] += box(x - 3.4, y, x + 3.4, self.foot) + f'M{n(x - 4)} {n(y)}L{n(x)} {n(27 + d)}L{n(x + 4)} {n(y)}z'
-            S['rl'] += f'M{n(x)} {n(27 + d)}L{n(x + 4)} {n(y)}h-2.6z'
-            S['w0'] += f'M{n(x)} {n(45 + d)}v2.4M{n(x)} {n(51 + d)}v2.4'
-        S['wall'] += f'M{n(cx - 5)} {n(46.5 + d)}L{n(cx)} {n(38.5 + d)}L{n(cx + 5)} {n(46.5 + d)}V{n(self.foot)}h-10z'
+    def town_hall(self, cx, y=42):
+        """Two wings with a clock tower between them."""
+        a, S, d = self.a, self.S, y - 42
+        P = lambda *p: poly([(cx + px, py + d) for px, py in p])
+        teeth = lambda x0, k: ''.join(box(cx + x0 + 2.8 * i, 27.6 + d, cx + x0 + 2.8 * i + 1.6, 29.6 + d) for i in range(k))
+        S['rd'] += P((-12.6, 50), (-9.8, 43.6), (9.8, 43.6), (12.6, 50))
+        S['wall'] += box(cx - 11.6, 50 + d, cx + 11.6, self.foot) + box(cx - 4, 32 + d, cx + 4, self.foot)
+        S['wall'] += P((-4, 34), (-5, 32), (-5, 29.2), (5, 29.2), (5, 32), (4, 34)) + teeth(-5, 4)
+        S['wall'] += P((-2.2, 29.4), (-2.2, 25), (-3, 25), (0, 21), (3, 25), (2.2, 25), (2.2, 29.4))
+        yy, i = 52.6 + d, 0
+        while yy < self.last:
+            for j, x in enumerate((-9.6, -6.8, 6.8, 9.6)):
+                if (i + 2 * j) % 5:
+                    S['w' + '0120'[(i + j) % 4]] += f'M{n(cx + x)} {n(yy)}v1.9'
+            yy, i = yy + 4.6, i + 1
+        S['w0'] += f'M{n(cx)} {n(44.4 + d)}v2.2M{n(cx)} {n(49.6 + d)}v2.2'
         self.flush()
-        self.a.circle(cx, 48.8 + d, 2.2, WARM, .95)
-        self.a.path(f'M{n(cx - 2.2)} {n(48.8 + d)}h4.4M{n(cx)} {n(46.6 + d)}v4.4', stroke=WALL, sw=.6)
+        a.path(P((2, 34), (2, 29.2), (5, 29.2), (5, 32), (4, 34)) + teeth(3.4, 1) + box(cx + 2, 34 + d, cx + 4, self.foot) + P((1, 29.2), (1, 25), (2.2, 25), (2.2, 29.2)), '#5d5068')
+        a.path(P((0, 21), (3, 25), (.8, 25)), '#84677d')
+        a.path(f'M{n(cx)} {n(21.6 + d)}v-4.6', stroke='#c9c7cd', sw=.6)
+        a.path(f'M{n(cx)} {n(17 + d)}q1.9 -.8 3 .2q1.2 .7 2.4 0l-1.1 1.1l.7 1.1q-1.5 .5 -2.5 -.2q-1.2 -.5 -2.5 .1z', '#ea83a5')
+        a.circle(cx, 38.6 + d, 8, 'url(#l)')
+        a.circle(cx, 38.6 + d, 3, '#ffe9cd', stroke='#2c2736', sw=.7)
+        a.path(f'M{n(cx - 1.3)} {n(37.5 + d)}L{n(cx)} {n(38.6 + d)}L{n(cx + 1.5)} {n(36.9 + d)}', stroke=WALL, sw=.6, extra=ROUND)
 
     def mill(self, cx, cy, r, ang):
         a, f = self.a, self.foot
@@ -309,7 +322,7 @@ def page():
     t.mill(42, 42, 12, 22)
     t.row(52, 92, 50, 56)
     t.row(113, 122, 50, 54)
-    t.cathedral(102.5, 41)
+    t.town_hall(102.5, 41)
     P = lambda *p: poly(p)
     a.path(P((119, 81), (119, 42), (130, 42), (130, 81)), '#25222f')
     a.path(P((126, 81), (126, 42), (130, 42), (130, 81)), '#5d5068')
@@ -371,9 +384,9 @@ def strip():
         t.mill(352, 26, 9, 20)
         t.mill(980, 26, 9, 48)
         t.mill(1900, 27, 9, 30)
-        t.cathedral(640, 33)
-        t.cathedral(1700, 33)
-        t.cathedral(2300, 33)
+        t.town_hall(640, 33)
+        t.town_hall(1700, 33)
+        t.town_hall(2300, 33)
         bridge(a, 2338, 2520, 5, 43, 62, (.12, .36, .6, .84))
         bridge(a, 735, 860, 3, 43, 62, (.2, .5, .8))
         a.add(f"<g transform='translate({n(2516 - 230)} 2)'>")
